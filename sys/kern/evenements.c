@@ -235,6 +235,7 @@ int gl_etat(struct file *f)
     case GL_TIMERFD: return echeances(g) ? POLLIN : 0;
     case GL_SIGNALFD: return signal_pret(g) ? POLLIN : 0;
     case GL_INOTIFY: return g->u.in.nombre ? POLLIN : 0;
+    case GL_PIDFD: return pidfd_fini(g) ? POLLIN : 0;
     }
     return 0;       /* un epoll ne s'attend pas lui-meme */
 }
@@ -242,6 +243,7 @@ int gl_etat(struct file *f)
 /* rend le nombre d'octets lus, 0 s'il n'y a encore rien */
 static long lit_ce_qui_est_la(struct gnufd *g, u64 buf, u64 n)
 {
+    if (g->genre == GL_PIDFD) return -EINVAL;           /* un pidfd s'attend, il ne se lit pas */
     if (g->genre == GL_EVENTFD || g->genre == GL_TIMERFD) {
         if (n < 8) return -EINVAL;
         u64 v = g->genre == GL_TIMERFD ? echeances(g) : g->u.ev.compte && g->u.ev.semaphore ? 1 : g->u.ev.compte;

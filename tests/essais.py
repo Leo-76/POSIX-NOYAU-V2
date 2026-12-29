@@ -93,6 +93,7 @@ try:
     verifie("terminal : Ctrl-\\ envoie SIGQUIT", "\x1c", r"/# ", 5, 0.5)
     verifie("terminal : statut 131", "echo $?\n", r"\n131\nOSP:/# ")
     verifie("shell : variables et jokers", "D=/etc; echo $D/m*d '$D'\n", r"\n/etc/motd \$D\nOSP:/etc# |\n/etc/motd \$D\nOSP:/# ")
+    verifie("noyau : pidfd, splice et affinite", "essai_noyau2\n", r"essai_noyau2 : (\d+)/\1\b", 30)
     verifie("shell : 2> et commande inconnue", "nexiste 2> /tmp/err; echo $?; cat /tmp/err\n", r"127\nnexiste: commande introuvable\nOSP:/# ")
     verifie("shell : Ctrl-D puis init relance un shell", "\x04", r"\[init\] shell termine \(127\), relance\n.*/# |\[init\] shell termine \(0\), relance\n(.|\n)*/# ")
     tape("arret\n")

@@ -9,13 +9,14 @@
 #define NEVT 32         /* evenements inotify en attente */
 #define NSUIVI 32       /* descripteurs suivis par un epoll */
 
-enum { GL_LIBRE, GL_EVENTFD, GL_TIMERFD, GL_SIGNALFD, GL_INOTIFY, GL_EPOLL };
+enum { GL_LIBRE, GL_EVENTFD, GL_TIMERFD, GL_SIGNALFD, GL_INOTIFY, GL_EPOLL, GL_PIDFD };
 struct gnufd {
     int genre;
     union {
         struct { u64 compte; int semaphore; } ev;
         struct { int horloge; u64 fin, periode; } tm;      /* en tics ; fin nulle : desarme */
         u64 masque;                                         /* signalfd */
+        struct { int pid; u64 debut; } pf;                  /* pidfd */
         struct {
             struct { struct inode *ip; u32 ino, masque; } surv[NSURV];     /* wd = place + 1 */
             struct { int wd; u32 masque; char nom[NAME_MAX + 1]; } evt[NEVT];
@@ -42,4 +43,7 @@ long sys_flock(int, int), sys_copy_file_range(int, u64, int, u64, u64);
 void flock_oublie(struct file *);
 long sys_prctl(int, u64), sys_sendmmsg(struct cadre *), sys_recvmmsg(struct cadre *), sys_sysinfo(u64);
 long xattr_appel(struct cadre *);
+int pidfd_fini(struct gnufd *);
+long sys_pidfd_open(int, int), sys_pidfd_send_signal(int, int), sys_splice(int, int, u64);
+long sys_getaffinity(u64), sys_setaffinity(u64), sys_getcpu(u64), sys_kill(int, int);
 #endif

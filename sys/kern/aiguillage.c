@@ -26,6 +26,12 @@ long linux_appel(struct cadre *c)
     case SYS_sendmmsg: return sys_sendmmsg(c);
     case SYS_recvmmsg: return sys_recvmmsg(c);
     case SYS_sysinfo: return sys_sysinfo(a);
+    case SYS_pidfd_open: return sys_pidfd_open((int)a, (int)b);
+    case SYS_pidfd_send_signal: return sys_pidfd_send_signal((int)a, (int)b);
+    case SYS_splice: return sys_splice((int)a, (int)b, d);
+    case SYS_getaffinity: return sys_getaffinity(a);
+    case SYS_setaffinity: return sys_setaffinity(a);
+    case SYS_getcpu: return sys_getcpu(a);
     case SYS_setxattr: case SYS_getxattr: case SYS_listxattr: case SYS_removexattr: return xattr_appel(c);
     }
     return -ENOSYS;

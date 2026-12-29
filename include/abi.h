@@ -33,6 +33,7 @@ enum {
     SYS_inotify_init, SYS_inotify_add_watch, SYS_inotify_rm_watch, SYS_epoll_create, SYS_epoll_ctl, SYS_epoll_wait,
     SYS_memfd_create, SYS_mincore, SYS_mremap, SYS_madvise, SYS_flock, SYS_copy_file_range,
     SYS_prctl, SYS_sendmmsg, SYS_recvmmsg, SYS_sysinfo, SYS_setxattr, SYS_getxattr, SYS_listxattr, SYS_removexattr,
+    SYS_pidfd_open, SYS_pidfd_send_signal, SYS_splice, SYS_getaffinity, SYS_setaffinity, SYS_getcpu,
     SYS_fichiers=509, SYS_getrlimit=97, SYS_statvfs=137, SYS_getpriority=140, SYS_setpriority=141, SYS_setrlimit=160,
     SYS_lstat=6, SYS_symlink=88, SYS_readlink=89, SYS_lchown=94,
     SYS_fchdir=81, SYS_openat=257, SYS_mkdirat=258, SYS_mknodat=259, SYS_fchownat=260, SYS_fstatat=262, SYS_unlinkat=263,
