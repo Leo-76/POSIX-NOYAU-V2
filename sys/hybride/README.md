@@ -91,7 +91,7 @@ les essais. Aucun code tiers.
 `make test` : essais internes (mémoire, horloge), essais depuis le mode utilisateur, shell par la console,
 relecture du disque après redémarrage, réseau face à l'hôte, puis les essais utilisateur avec 40 pages en
 mémoire. Les appels de `linux/` et `xnu/` sont essayés par
-la commande `compat`. Le 29 décembre 2026 : 79/79 (avec `make test CC=gcc LD=ld OBJCOPY=objcopy` sous Linux).
+la commande `compat`. Le 29 décembre 2026 : 80/80 (avec `make test CC=gcc LD=ld OBJCOPY=objcopy` sous Linux).
 
 ## Essai avec les suites de Leo-76/Linux-Systems
 

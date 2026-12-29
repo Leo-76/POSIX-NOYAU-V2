@@ -81,6 +81,8 @@ def shell():
         cmd(m, "echo un deux trois > /tmp/f ; echo quatre >> /tmp/f")
         verifie("redirections", "un deux trois\nquatre\n" in cmd(m, "cat < /tmp/f"))
         verifie("tubes", "\n2 4 21\n" in cmd(m, "cat /tmp/f | cat | wc"))
+        cmd(m, "echo un contenu bien long > /tmp/v ; echo court > /tmp/v")
+        verifie("> vide le fichier de /tmp", "\n1 1 6\n" in cmd(m, "cat /tmp/v | wc"))
         cmd(m, "mkdir /etc/d ; cd /etc/d ; echo persiste > g ; cd /")
         verifie("cd et chemins", "persiste" in cmd(m, "cat etc/d/g"))
         verifie("commande inconnue", "commande inconnue" in cmd(m, "rien"))
