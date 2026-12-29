@@ -1,4 +1,4 @@
-# NOYAU-ESSAI : le noyau d'essai
+# sys/hybride/ : noyau d’essai
 
 Noyau x86_64 pour QEMU, bâti sur les mécanismes de nos dépôts « à la BSD », avec ce qu'il fallait écrire
 pour qu'ils tournent sur la machine. C'est un noyau d'essai, à un seul processeur, sans prétention de
