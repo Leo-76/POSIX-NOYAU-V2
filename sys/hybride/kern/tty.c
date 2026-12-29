@@ -30,7 +30,8 @@ static long c_ecrit(struct vnode *v, long pos, const void *p, size_t n)
     for (size_t i = 0; i < n; i++) { char x = ((const char *)p)[i]; if (x == '\n') serie_car('\r'); serie_car(x); }
     return (long)n;
 }
-static const struct vops tty_ops = { c_lit, c_ecrit, 0, 0, 0, 0, 0, &term };
+static int c_pret(struct fichier *f) { (void)f; return 4 | term_pret(&term); }
+static const struct vops tty_ops = { c_lit, c_ecrit, 0, 0, 0, 0, 0, &term, c_pret };
 void tty_installe(struct vnode *dev)
 {
     term_init(&term);

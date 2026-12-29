@@ -24,7 +24,15 @@ static long p_ecrit(struct vnode *v, long pos, const void *p, size_t n)
     return r;
 }
 static void p_ferme(struct fichier *f) { so_ferme(&dom, f->v->ino); reveiller(&dom); }
-static const struct vops prise_ops = { p_lit, p_ecrit, 0, 0, 0, 0, p_ferme, &dom };
+static int p_pret(struct fichier *f)
+{
+    struct prise *p = &dom.s[f->v->ino];
+    int r = p->n || p->nattente ? 1 : 0;
+    if (p->pair >= 0) r |= dom.s[p->pair].n < PNMSG ? 4 : 0;
+    else if (p->pair != -1) r |= 16;             /* l'autre bout est ferme */
+    return r;
+}
+static const struct vops prise_ops = { p_lit, p_ecrit, 0, 0, 0, 0, p_ferme, &dom, p_pret };
 
 void prise_init(void) { so_init(&dom); }
 static int descripteur(struct fdt *f, int s)

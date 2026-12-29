@@ -15,6 +15,7 @@ struct kproc {
     char nom[16];
     char cwd[96];
     struct fdt fd;
+    int sig_pere, pere;         /* prctl : signal a la mort de ce pere */
 };
 extern struct table table;
 extern struct ordo ordo;
@@ -37,6 +38,7 @@ int  proc_attend(int *code);
 int  proc_tue(int pid, int sig);
 void proc_retour_utilisateur(void);
 void proc_horloge(void);
+void proc_masque(unsigned masque);                    /* signaux bloques du processus courant */
 
 /* syscall.c */
 void syscall(struct cadre_trap *c);

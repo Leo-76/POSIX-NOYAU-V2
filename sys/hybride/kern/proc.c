@@ -4,6 +4,7 @@
  * ici : espaces d'adressage, piles noyau, changement de contexte, chargement ELF.
  * Le noyau n'est pas preemptible : interruptions masquees sauf en mode utilisateur et au repos. */
 #include "proc.h"
+#include "compat.h"
 
 extern void changer(uint64_t *ancien, uint64_t nouveau);
 extern void retour_trap(void);
@@ -128,6 +129,7 @@ static int installe(int pid, struct espace *e, const char *nom)
     k->pile = malloc(PILE_NOYAU);
     if (!k->pile) return -1;
     k->esp = e;
+    k->sig_pere = 0;
     strlcpy(k->nom, nom, sizeof k->nom);
     return 0;
 }
@@ -190,13 +192,28 @@ static void ramasse(void)
         struct kproc *k = &procs[i];
         if (!k->vivant || table.p[i].etat != E_ZOMBIE) continue;
         k->vivant = 0;
+        compat_mort(i);
         fd_ferme_tout(&k->fd);
         esp_detruit(k->esp);
         k->esp = NULL;
         ordo_retire(&ordo, k->ordo);
         reveiller(&procs[table.p[i].parent]);
         reveiller(&procs[1]);                    /* orphelins adoptes */
+        for (int j = 2; j < PMAX; j++)           /* prctl : ses fils qui l'ont demande sont prevenus */
+            if (procs[j].vivant && procs[j].sig_pere && procs[j].pere == i) {
+                int s = procs[j].sig_pere;
+                procs[j].sig_pere = 0;
+                pr_kill(&table, j, s);
+                i = 1;                           /* il peut en etre mort : on repasse */
+            }
     }
+}
+void proc_masque(unsigned m)
+{
+    table.p[pid_courant].masque = m & ~(SIG(SKILL) | SIG(SSTOP));
+    pr_livre(&table, pid_courant);               /* debloques : action par defaut */
+    ramasse();
+    if (table.p[pid_courant].etat == E_ZOMBIE) commuter();
 }
 
 _Noreturn void proc_quitte(int code)

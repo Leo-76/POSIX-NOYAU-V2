@@ -13,4 +13,5 @@ struct terminal {
 void term_init(struct terminal *t);
 void term_frappe(struct terminal *t, unsigned char c);
 int  term_lit(struct terminal *t, char *d, int max);    /* -1 : rien ; 0 : fin de fichier */
+int  term_pret(const struct terminal *t);                /* NOYAU-ESSAI : une lecture rendrait quelque chose */
 #endif

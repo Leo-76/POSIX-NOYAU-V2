@@ -2,6 +2,7 @@
 #include "noyau.h"
 #include "proc.h"
 #include "essais_k.h"
+#include "compat.h"
 #include "../import/design/boot.h"
 
 static char ligne_cmd[128];
@@ -16,7 +17,7 @@ static int i_essais(void *a)
     i_essai_trap(a); i_essai_horloge(a); i_essai_memoire(a);
     return 0;
 }
-static int i_fs(void *a) { (void)a; prise_init(); fs_init(); return 0; }
+static int i_fs(void *a) { (void)a; prise_init(); fs_init(); compat_init(); return 0; }
 static int i_net(void *a) { (void)a; net_init(); return 0; }
 static int cadres_max;
 static int i_proc(void *a) { (void)a; if (cadres_max) vm_limite(cadres_max); proc_init(); return proc_premier("init", essai ? "essai" : ""); }
@@ -27,7 +28,7 @@ void trap(struct cadre_trap *c)
     if (c->num == 128) {
         syscall(c);
     } else if (c->num == 32) {
-        tics++; callout_tick(&roue); net_horloge(); proc_horloge(); outb(0x20, 0x20);
+        tics++; callout_tick(&roue); net_horloge(); proc_horloge(); compat_horloge(); outb(0x20, 0x20);
     } else if (c->num >= 32 && c->num < 48) {
         if ((int)c->num - 32 == net_irq()) net_interruption();    /* ligne a niveau : avant l'acquittement */
         if (c->num >= 40) outb(0xA0, 0x20);

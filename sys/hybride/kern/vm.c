@@ -179,6 +179,7 @@ struct espace *esp_clone(struct espace *e)
     struct espace *f = esp_cree();
     if (!f) return NULL;
     f->tas0 = e->tas0; f->tas = e->tas;
+    memcpy(f->regions, e->regions, sizeof f->regions);
     if (parcourt(e, clone_une, f)) { esp_detruit(f); return NULL; }
     return f;
 }
@@ -228,10 +229,44 @@ int esp_faute(struct espace *e, uint64_t va, int ecrit)
         return 0;
     }
     /* page absente : permise seulement dans le tas ou la pile */
-    if (!((va >= e->tas0 && va < e->tas) || va >= UFIN - UPILE_TAILLE)) return -1;
-    if (!esp_mappe(e, va, 1)) return -1;
+    struct region *r = esp_region(e, va);
+    if (r ? ecrit && !r->ecrit : !((va >= e->tas0 && va < e->tas) || va >= UFIN - UPILE_TAILLE)) return -1;
+    if (!esp_mappe(e, va, r ? r->ecrit : 1)) return -1;
     vm_fautes++;
     return 0;
+}
+
+struct region *esp_region(struct espace *e, uint64_t va)
+{
+    for (int i = 0; i < NREGIONS; i++)
+        if (e->regions[i].debut && va >= e->regions[i].debut && va < e->regions[i].fin) return &e->regions[i];
+    return NULL;
+}
+void esp_oublie_pages(struct espace *e, uint64_t va, uint64_t fin)
+{
+    for (; va < fin; va += PAGE) {
+        uint64_t *x = entree(e, va, 0);
+        if (x && *x) { libere_une(e, va, x, NULL); invalide(e, va); }
+    }
+}
+int esp_deplace(struct espace *e, uint64_t de, uint64_t vers, uint64_t n)
+{
+    /* les tables d'abord : apres cela plus rien ne peut echouer */
+    for (uint64_t o = 0; o < n; o += PAGE) if (!entree(e, vers + o, 1)) return -1;
+    for (uint64_t o = 0; o < n; o += PAGE) {
+        uint64_t *x = entree(e, de + o, 0), *y = entree(e, vers + o, 0);
+        if (!x || !*x) continue;
+        *y = *x; *x = 0;
+        if (*y & P && cadre_de(*y & ADR)->esp == e) cadre_de(*y & ADR)->va = vers + o;
+        invalide(e, de + o); invalide(e, vers + o);
+    }
+    return 0;
+}
+int esp_presente(struct espace *e, uint64_t va)
+{
+    uint64_t *x = entree(e, va, 0);
+    if (!x || !(*x & (P | ECH))) return 0;
+    return *x & (W | COW) ? 3 : 1;
 }
 
 int esp_verifie(struct espace *e, uint64_t va, size_t n, int ecrit)

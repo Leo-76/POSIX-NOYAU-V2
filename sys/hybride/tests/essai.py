@@ -125,6 +125,21 @@ def pression():
     finally:
         m.arrete()
 
+def compat():
+    print("appels de linux/ et de xnu/")
+    m = Machine(disque())
+    try:
+        m.attend("essai$ ")
+        r = cmd(m, "compat", "compat : fini", 60)
+        for n in ("eventfd", "eventfd-attente", "timerfd", "signalfd", "epoll", "inotify",
+                  "mmap-mincore", "mremap", "madvise", "projection-lecture-seule", "munmap", "memfd-copy_file_range",
+                  "flock", "xattr", "prctl-nom", "prctl-mort-du-pere", "sockets-multiples", "sysinfo",
+                  "host_info", "horloges", "semaphores", "mach_msg", "inventaire", "task_info", "mib"):
+            verifie(n, "ESSAI %s OK" % n in r)
+        verifie("aucune panique", "PANIQUE" not in m.tout)
+    finally:
+        m.arrete()
+
 def port_libre(genre=socket.SOCK_STREAM):
     s = socket.socket(socket.AF_INET, genre)
     s.bind(("127.0.0.1", 0))
@@ -189,6 +204,7 @@ def reseau():
 if __name__ == "__main__":
     amorcage()
     shell()
+    compat()
     reseau()
     pression()
     print("%d/%d" % (total - len(echecs), total))

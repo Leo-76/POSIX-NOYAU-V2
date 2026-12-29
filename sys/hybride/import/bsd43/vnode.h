@@ -16,9 +16,11 @@ struct vops {
     int (*entree)(struct vnode *rep, int rang, char *nom, int *est_rep, long *taille);
     void (*ferme)(struct fichier *);                              /* derniere reference */
     const void *attente;                        /* canal de sommeil commun, si le vnode n'a pas de prive */
+    int (*pret)(struct fichier *);              /* 1 : lisible, 4 : ecrivable, 16 : rompu ; 0 : non attendable */
 };
 struct vnode { const struct vops *ops; void *prive; long taille; char nom[VNOM]; struct vnode *fils, *frere, *monte; int rep, ino, ouvert; };
-enum { F_LECTURE = 1, F_ECRITURE = 2 };
+enum { F_LECTURE = 1, F_ECRITURE = 2, F_NONBLOQ = 4 };
+extern void (*fd_oubli)(struct fichier *);              /* appelee a la derniere fermeture */
 struct fichier { struct vnode *v; long pos; int refs, mode; };
 #define NDESC 16
 #define NFICHIERS 64
@@ -26,6 +28,7 @@ struct fdt { struct fichier *d[NDESC]; };
 struct vnode *v_racine(void);                                    /* racine d'un systeme en memoire */
 struct vnode *v_cree(struct vnode *rep, const char *nom, int est_rep);
 struct vnode *v_nul(struct vnode *rep, const char *nom);         /* peripherique : avale tout */
+int  v_en_memoire(const struct vnode *v);
 int  v_monte(struct vnode *sur, struct vnode *racine);
 struct vnode *v_resout(struct vnode *racine, const char *chemin);
 int  fd_ouvre(struct fdt *f, struct vnode *v, int mode);

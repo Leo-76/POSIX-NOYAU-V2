@@ -88,7 +88,7 @@ static int f_entree(struct vnode *r, int rang, char *nom, int *est_rep, long *ta
     *est_rep = i.type == F_REPERTOIRE; *taille = i.taille;
     return 0;
 }
-static const struct vops ffs_ops = { f_lit, f_ecrit, f_cherche, f_cree, f_supprime, f_entree, 0, 0 };
+static const struct vops ffs_ops = { f_lit, f_ecrit, f_cherche, f_cree, f_supprime, f_entree, 0, 0, 0 };
 
 int fs_chemin(const char *cwd, const char *chemin, char *d, size_t max)
 {

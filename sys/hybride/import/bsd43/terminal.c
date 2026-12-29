@@ -48,6 +48,7 @@ void term_frappe(struct terminal *t, unsigned char c)
     else if (c == '\n') { t->ligne[t->nl++] = c; echo_car(t, c); valide(t); }
     else if (t->nl < TLIGNE - 1) { t->ligne[t->nl++] = c; echo_car(t, c); }
 }
+int term_pret(const struct terminal *t) { return t->mode == T_CANONIQUE ? t->nlignes > 0 : t->np > 0; }
 int term_lit(struct terminal *t, char *d, int max)
 {
     int n;

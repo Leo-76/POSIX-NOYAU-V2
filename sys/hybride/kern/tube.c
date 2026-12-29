@@ -31,7 +31,13 @@ static void t_ferme(struct fichier *f)
     reveiller(k);
     if (!k->lecteurs && !k->redacteurs) tube_vide(&k->t);
 }
-static const struct vops tube_ops = { t_lit, t_ecrit, 0, 0, 0, 0, t_ferme, 0 };
+static int t_pret(struct fichier *f)
+{
+    struct tubek *k = f->v->prive;
+    if (f->mode & F_LECTURE) return (k->t.n ? 1 : 0) | (k->t.ferme ? 16 : 0);
+    return (!k->lecteurs ? 16 : k->t.n < k->t.haut ? 4 : 0);
+}
+static const struct vops tube_ops = { t_lit, t_ecrit, 0, 0, 0, 0, t_ferme, 0, t_pret };
 
 int tube_ouvre(struct fdt *f, int d[2])
 {

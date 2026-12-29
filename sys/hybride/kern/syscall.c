@@ -1,5 +1,6 @@
 /* Appels systeme. Tout pointeur venu d'un programme est verifie avant d'etre suivi. */
 #include "proc.h"
+#include "compat.h"
 #include <abi.h>
 
 static int u_ok(uint64_t p, size_t n, int ecrit) { return !n || !esp_verifie(courant->esp, p, n, ecrit); }
@@ -31,9 +32,11 @@ static long bloquant(int d, uint64_t p, size_t n, int ecrit)
         if (!f || !u_ok(p, n, !ecrit)) return -1;
         long r = ecrit ? fd_ecrit(&courant->fd, d, (const void *)(p + fait), n - fait)
                        : fd_lit(&courant->fd, d, (void *)p, n);
+        if (r == -2 && f->mode & F_NONBLOQ) return fait ? (long)fait : -EAGAIN;
         if (r == -2) { dormir(f->v->prive ? f->v->prive : f->v->ops->attente); continue; }
         if (!ecrit) return r;
         if (r < 0) return fait ? (long)fait : -1;
+        if (r > 0) compat_modifie(f->v);
         fait += (size_t)r;
         if (fait >= n || !r) return (long)fait;
     }
@@ -73,7 +76,16 @@ static long appel(struct cadre_trap *c)
     case SYS_getpid: return pid_courant;
     case SYS_read: return bloquant((int)a, b, n, 0);
     case SYS_write: return bloquant((int)a, b, n, 1);
-    case SYS_open: { char t[96]; return u_path(a, t) ? -1 : fs_ouvre(&courant->fd, t, (int)b); }
+    case SYS_open: {
+        char t[96];
+        if (u_path(a, t)) return -1;
+        struct vnode *avant = fs_vnode(t);
+        long taille = avant ? avant->taille : 0;
+        int d = fs_ouvre(&courant->fd, t, (int)b);
+        if (d >= 0 && !avant) compat_cree(t);
+        else if (d >= 0 && avant->taille != taille) compat_modifie(avant);
+        return d;
+    }
     case SYS_close: return fd_ferme(&courant->fd, (int)a);
     case SYS_dup2: return fd_dup2(&courant->fd, (int)a, (int)b);
     case SYS_pipe: {
@@ -83,8 +95,20 @@ static long appel(struct cadre_trap *c)
         memcpy((void *)a, d, sizeof d);
         return 0;
     }
-    case SYS_mkdir: { char t[96]; return u_path(a, t) ? -1 : fs_mkdir(t); }
-    case SYS_unlink: { char t[96]; return u_path(a, t) ? -1 : fs_supprime(t); }
+    case SYS_mkdir: {
+        char t[96];
+        if (u_path(a, t) || fs_mkdir(t)) return -1;
+        compat_cree(t);
+        return 0;
+    }
+    case SYS_unlink: {
+        char t[96];
+        if (u_path(a, t)) return -1;
+        struct vnode *v = fs_vnode(t);           /* sert seulement de repere une fois supprime */
+        if (fs_supprime(t)) return -1;
+        compat_supprime(t, v);
+        return 0;
+    }
     case SYS_chdir: {
         char t[96]; struct entree_sys e;
         if (u_path(a, t) || fs_stat(t, &e) || !e.rep) return -1;
@@ -194,6 +218,6 @@ static long appel(struct cadre_trap *c)
 
 void syscall(struct cadre_trap *c)
 {
-    long r = appel(c);
+    long r = c->rax >= SYS_LINUX ? compat_appel(c) : appel(c);
     c->rax = (uint64_t)r;
 }

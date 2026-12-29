@@ -15,14 +15,14 @@ PXNOMS = memcpy memmove memset memcmp memmem strlen strcmp strncmp strcpy strncp
 PXFLAGS = $(foreach n,$(PXNOMS),-Dpx_$(n)=$(n)) -Iimport/px -w
 PXOBJ = $(patsubst import/px/%.c,$(B)/px/%.o,$(wildcard import/px/*.c))
 
-PROGS = init essais sh boite
+PROGS = init essais sh boite compat
 # noms sous lesquels "boite" est installee dans /bin
 BOITE = cat ls echo mkdir rm wc ps kill sleep sync arret etat ping http
 UFLAGS = $(COMMUN) -Iuser -Wno-unused-value
 UCOMMUN = $(B)/u/user/crt.o $(B)/u/user/libu.o $(B)/u/commun/format.o $(PXOBJ)
 BINS = $(PROGS:%=$(B)/bin/%)
 
-KSRC = $(wildcard commun/*.c) $(wildcard kern/*.c) $(wildcard import/design/*.c) $(wildcard import/bsd43/*.c) $(wildcard import/pile/*.c)
+KSRC = $(wildcard commun/*.c) $(wildcard kern/*.c) $(wildcard linux/*.c) $(wildcard xnu/*.c) $(wildcard xnu/osfmk/*/*.c) $(wildcard xnu/bsd/kern/*.c) $(wildcard import/design/*.c) $(wildcard import/bsd43/*.c) $(wildcard import/pile/*.c)
 KOBJ = $(B)/k/kern/amorce.o $(B)/k/kern/trap_s.o $(patsubst %.c,$(B)/k/%.o,$(KSRC)) $(B)/programmes.o
 
 all: $(B)/noyau.elf

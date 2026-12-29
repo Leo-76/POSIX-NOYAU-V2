@@ -11,7 +11,15 @@ void *page_alloue(void);                /* page physique a zero (adresse = adres
 void page_libere(void *p);
 int  pages_libres(void);
 
-struct espace { uint64_t *pml4; uint64_t tas0, tas; };
+#define NREGIONS 8
+#define PROJ_BAS  0x60000000ull          /* projections anonymes, entre le tas et la pile */
+#define PROJ_HAUT 0x70000000ull
+struct region { uint64_t debut, fin; int ecrit; };      /* debut nul : case libre */
+struct espace { uint64_t *pml4; uint64_t tas0, tas; struct region regions[NREGIONS]; };
+struct region *esp_region(struct espace *e, uint64_t va);
+void esp_oublie_pages(struct espace *e, uint64_t va, uint64_t fin);          /* elles se reliront a zero */
+int  esp_deplace(struct espace *e, uint64_t de, uint64_t vers, uint64_t n);  /* 0 ou -1, rien n'a bouge */
+int  esp_presente(struct espace *e, uint64_t va);                            /* 0, 1, ou 3 si ecrivable */
 extern unsigned long vm_fautes, vm_copies, vm_evictions, vm_retours;
 void vm_limite(int cadres);             /* nombre de pages utilisateur gardees en memoire */
 struct espace *esp_cree(void);

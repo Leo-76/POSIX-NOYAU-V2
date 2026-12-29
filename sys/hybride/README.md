@@ -22,9 +22,16 @@ et 8080 (HTTP).
 - Fichiers ffs sur disque IDE (conservés d'un démarrage à l'autre), `/tmp` et `/dev` en mémoire, tubes,
   sockets locales.
 - Terminal (édition de ligne, ^C, ^D) et shell (`|`, `<`, `>`, `>>`, `;`, `&`, `cd`, `exit`).
-- Commandes : cat ls echo mkdir rm wc ps kill sleep sync arret etat ping http.
+- Commandes : cat ls echo mkdir rm wc ps kill sleep sync arret etat ping http compat.
 - Réseau : carte e1000, ARP, IPv4, ICMP, UDP, TCP ; écho (port 7), HTTP (port 80, `/www/index.html`),
   client TCP, ping. Adresse fixe 10.0.2.15 (réseau « user » de QEMU).
+
+## Appels à la manière de Linux et de XNU
+
+[`linux/`](linux/README.md) et [`xnu/`](xnu/README.md) reprennent `sys/gnu/linux/` et `sys/xnu/`, réécrits
+pour ce noyau. `include/compat.h` donne les numéros et les structures ; `kern/compat.c` fait la liaison.
+Pour cela le noyau a reçu : des projections anonymes, le masque des signaux, l'état « prêt » des
+descripteurs, et les avis de fermeture, de création et de suppression.
 
 ## D'où vient le code
 
@@ -83,7 +90,8 @@ les essais. Aucun code tiers.
 
 `make test` : essais internes (mémoire, horloge), essais depuis le mode utilisateur, shell par la console,
 relecture du disque après redémarrage, réseau face à l'hôte, puis les essais utilisateur avec 40 pages en
-mémoire. Le 29 décembre 2026 : 53/53.
+mémoire. Les appels de `linux/` et `xnu/` sont essayés par
+la commande `compat`. Le 29 décembre 2026 : 79/79 (avec `make test CC=gcc LD=ld OBJCOPY=objcopy` sous Linux).
 
 ## Essai avec les suites de Leo-76/Linux-Systems
 

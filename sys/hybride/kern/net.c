@@ -107,7 +107,7 @@ static void n_ferme(struct fichier *f)
     tcp_fermer(k->c);                            /* plus de rappel apres cet appel */
     k->pris = 0;
 }
-static const struct vops cx_ops = { n_lit, n_ecrit, 0, 0, 0, 0, n_ferme, 0 };
+static const struct vops cx_ops = { n_lit, n_ecrit, 0, 0, 0, 0, n_ferme, 0, 0 };
 
 int net_tcp(struct fdt *f, uint32_t ip, int port)
 {
