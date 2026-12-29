@@ -33,6 +33,11 @@ pour ce noyau. `include/compat.h` donne les numéros et les structures ; `kern/c
 Pour cela le noyau a reçu : des projections anonymes, le masque des signaux, l'état « prêt » des
 descripteurs, et les avis de fermeture, de création et de suppression.
 
+## Sources officielles de Linux et de XNU
+
+[`vendor/`](vendor/README.md) les contient, sous leurs licences propres. `vendor/boot-linux.sh` compile et
+démarre ce Linux. Le noyau d'essai décrit ici n'en utilise rien.
+
 ## D'où vient le code
 
 ### Repris tel quel
