@@ -11,6 +11,7 @@ static inline _Noreturn void quitte(int c) { appel(SYS_exit, c, 0, 0); for (;;) 
 #define fork()        ((int)appel(SYS_fork, 0, 0, 0))
 #define execv(p, av)  ((int)appel(SYS_exec, (long)(p), (long)(av), 0))
 #define attend(st)    ((int)appel(SYS_wait, (long)(st), 0, 0))
+#define recolte()     ((int)appel(SYS_wait, 0, 1, 0))   /* un fils fini, sans attendre ; 0 ou -1 : aucun */
 #define getpid()      ((int)appel(SYS_getpid, 0, 0, 0))
 #define lit(d, p, n)  appel(SYS_read, d, (long)(p), n)
 #define ecrit(d, p, n) appel(SYS_write, d, (long)(p), n)

@@ -1,7 +1,1 @@
 build/
-*.o
-*.d
-*.elf
-*.img
-*.dSYM/
-__pycache__/

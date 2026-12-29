@@ -41,7 +41,7 @@ struct inode {
 };
 struct pipe { char *buf; u32 lu, ecrit, lecteurs, ecrivains, ouv_l, ouv_e; u8 utilise; };
 /* description de fichier ouvert : partagee par dup et fork (position commune) */
-struct file { int refs, flags; struct gnufd *gl;   /* sys/gnu/linux */ struct inode *ip; struct pipe *pipe; struct sock *sock; struct kqueue *kq; u64 off; int tty;               /* esclave de pseudo-terminal ouvert : place + 1 */ };
+struct file { int refs, flags; struct gnufd *gl;   /* sys/kern (appels Linux) */ struct inode *ip; struct pipe *pipe; struct sock *sock; struct kqueue *kq; u64 off; int tty;               /* esclave de pseudo-terminal ouvert : place + 1 */ };
 
 /* un processus : ce que ses fils d'execution partagent */
 enum etat { LIBRE, VIVANT, ARRETE, ZOMBIE };
@@ -229,19 +229,19 @@ struct tty; struct file;
 void tty_init(void); void tty_recoit(u8); struct tty *tty_de(u32 rdev, int *maitre);
 long tty_lit(u32 rdev, u64, u64, int nonblock); long tty_ecrit(u32 rdev, u64, u64, int nonblock);
 long tty_ioctl(u32 rdev, int, u64); void console_putc(char);
-/* xnu/osfmk/kern/host.c */
+/* kern/host.c */
 extern struct vm_compteurs { u64 defauts, lues, donnees, rendues, copies; } vm_compteurs;
 long sys_host_info(u64, u64, u64);
-/* xnu/osfmk/ipc */
+/* kern : ports et messages Mach */
 long sys_mach_port(int, u32, u64), sys_mach_msg(u64); void ipc_port_fin(int pid);
-/* xnu/osfmk : horloges, semaphores, taches, regions ; xnu/bsd : noms de sysctl */
+/* kern (XNU) : horloges, semaphores, taches, regions ; noms de sysctl */
 struct mach_objet; struct region_appel;
 long sys_mach_clock(int, int, u64), sys_semaphore(u64), sys_mach_task(int, u32, u64), sys_mach_objet(u64, u64), sys_mib(u64, long);
 void semaphore_fin(int pid); int semaphore_objet(int, struct mach_objet *);
 int vm_region_suivante(struct proc *, struct region_appel *); void vm_tailles(struct proc *, unsigned long *, unsigned long *);
-/* gnu/kern/gsync.c, pc_sample.c */
+/* kern/gsync.c, pc_sample.c */
 long sys_gsync(u64), sys_pc_sample(u64); void pc_releve(u64 rip), pc_releve_fin(int pid);
-/* gnu/linux */
+/* kern : appels Linux */
 struct gnufd;
 long linux_appel(struct cadre *);
 long gl_lit(struct file *, u64 buf, u64 n), gl_ecrit(struct file *, u64 buf, u64 n);
@@ -250,7 +250,7 @@ void gl_fichier_fin(struct file *);             /* derniere fermeture */
 void inotify_note(struct inode *, u32 masque, const char *nom);
 void xattr_oublie(u32 ino);
 int poll_etat(struct file *, int voulu);
-/* gnu/kern/mach_factor.c */
+/* kern/mach_factor.c */
 struct host_load_info;
 void compute_mach_factor(void), charge_lit(struct host_load_info *);
 /* bsd/kern/kern_event.c */

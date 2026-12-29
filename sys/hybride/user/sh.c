@@ -55,13 +55,16 @@ static _Noreturn void execute(char **m, int n)
 /* une suite de commandes reliees par des tubes */
 static void tuyaux(char **m, int n, int fond)
 {
-    int pid[8], np = 0, entree_ = -1, chef = 0;
+    int pid[8], np = 0, entree_ = -1, chef = 0, ncom = 1;
+    for (int i = 0; i < n; i++) ncom += !strcmp(m[i], "|");
+    if (ncom > 8) { fdprintf(2, "sh: trop de commandes dans le tube (8 au plus)\n"); return; }
     for (int debut = 0; debut < n && np < 8;) {
         int fin = debut;
         while (fin < n && strcmp(m[fin], "|")) fin++;
         int t[2] = { -1, -1 };
         if (fin < n && pipe(t)) { fdprintf(2, "sh: tube impossible\n"); break; }
         int p = fork();
+        if (p < 0) fdprintf(2, "sh: trop de processus\n");
         if (!p) {
             groupe(0, chef);
             if (!fond) avant_plan(0);
@@ -110,7 +113,8 @@ int main(int argc, char **argv)
         ferme(d);
     }
     for (;;) {
-        printf("OPX$ ");
+        while (recolte() > 0) ;                /* les taches de fond terminees rendent leur place */
+        printf("essai$ ");
         long n = lit(0, ligne, sizeof ligne - 1);
         if (n < 0) continue;
         if (!n) { printf("exit\n"); return 0; }
