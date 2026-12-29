@@ -1,37 +1,10 @@
-# POSIX-NOYAU
-
-Noyau x86_64 pédagogique, écrit en C, qui offre à ses programmes les appels POSIX de base :
-processus, fils d'exécution, mémoire partagée, fichiers, tubes, signaux, terminal. Il démarre sous QEMU jusqu'à un shell.
-Il a aussi une petite pile IP (éteinte au démarrage, `ifconfig up`), ses outils de développement (`c17`, `as`, `ld`,
-`make`...), des pilotes simples et des jeux.
-
-## Construire et lancer
-
-Il faut `x86_64-elf-gcc` et `qemu-system-x86_64` (sous Linux x86_64 : `make CROSS=`).
-
-```bash
-make            # build/noyau.elf
-make run        # console dans le terminal (quitter : commande arret, ou Ctrl-A puis X)
-make test       # essais automatiques sous QEMU
-make iso        # build/posix-noyau.iso (grub-mkrescue, ou Docker s'il manque)
-python3 tests/essais.py --iso build/posix-noyau.iso
-python3 tests/clavier.py    # ISO + clavier PS/2 + captures d'écran
-make run-disque             # comme make run, avec un disque persistant (build/disque.img)
-```
-
-Les autres commandes et les tâches différées sont dans [docs/commandes.md](docs/commandes.md).
-
-La liste détaillée est dans [docs/fait.md](docs/fait.md), le shell dans [docs/shell.md](docs/shell.md) et les
-résultats des essais dans [docs/essais.md](docs/essais.md).
-
-Projet d'apprentissage, incomplet.
-
-Limites fixes : 64 processus, 128 fils d'exécution, 128 projections par processus, 32 descripteurs par processus, 1 024 inodes en mémoire et 256 sur disque, 64 Mo par fichier en mémoire (2 Mo sur /disque),
-noms de 59 caractères, 16 Ko d'arguments, pile utilisateur de 128 Ko.
+# POSIX-NOYAU-V2
 
 ## Organisation
 
     sys/            noyau : amd64 (démarrage, interruptions), kern, vm, fs, net, netinet, dev, sys (k.h)
+    sys/hybride/    second noyau, plus petit, avec son propre Makefile, rangé comme XNU (osfmk, bsd, iokit,
+                    libkern, pexpert ; appels à la manière de Linux dans osfmk/linux) ; voir son README
     sys/bsd/ gnu/ xnu/  code noyau à la manière de BSD, de GNU Mach et de XNU, écrit ici (voir leurs README) ; V1 n'est compatible
                     binaire ni avec BSD, ni avec XNU, ni avec GNU Mach
     bin/            test, sh, psh (second shell), et boite qui réunit les utilitaires
@@ -78,12 +51,6 @@ pour autant sur ce noyau.
 MIT, voir [LICENSE](LICENSE). Les suites de tests citées (posixtestsuite, etc.) ne sont pas incluses et gardent
 leurs propres licences. POSIX est une marque de l'IEEE.
 
-## Manuel
-
-`man nom` affiche la page d'une commande et `man -k mot` cherche dans les résumés. Les pages sont dans `share/man/man1` ; il y en a une pour chaque commande de `/bin` (hors programmes d'essai) et pour les commandes internes de `sh`.
-
-## Démarrage UEFI
-
-L'ISO démarre en BIOS et en UEFI. En UEFI le texte est dessiné par le noyau (`sys/dev/ecran.c`) avec sa propre police. Essayé dans QEMU seulement (`python3 tests/uefi.py`, 3/3), pas encore sur une vraie machine.
-
-Le clavier et la souris USB (xHCI, `sys/dev/usb.c`) sont reconnus s'ils sont branchés sur la machine au démarrage, sans concentrateur ; `souris` affiche les mouvements. Essayé dans QEMU seulement.
+Aucun code de Linux ni d'Apple n'est dans les fichiers actuels. D'anciens commits contiennent des sources
+officielles (`sys/hybride/vendor/`) : le noyau Linux, sous GPL-2.0, et XNU, sous Apple Public Source License.
+La licence MIT ne les couvre pas.
