@@ -1,4 +1,4 @@
-/* Essais des appels de linux/ et de xnu/, faits depuis le mode utilisateur. */
+/* Essais des appels Linux et XNU, faits depuis le mode utilisateur. */
 #include "u.h"
 #include <compat.h>
 #define VERIF(nom, c) printf("ESSAI %s %s\n", nom, (c) ? "OK" : "ECHEC")
@@ -6,8 +6,8 @@
 static long appel5(long n, long a, long b, long c, long d, long e)
 {
     long r;
-    register long r10 __asm__("r10") = d, r8 __asm__("r8") = e;
-    __asm__ volatile("int $0x80" : "=a"(r) : "a"(n), "D"(a), "S"(b), "d"(c), "r"(r10), "r"(r8) : "memory");
+    register long r10 __asm__("r10") = d, r8 __asm__("r8") = e, r9 __asm__("r9") = 2000;   /* kevent : delai */
+    __asm__ volatile("int $0x80" : "=a"(r) : "a"(n), "D"(a), "S"(b), "d"(c), "r"(r10), "r"(r8), "r"(r9) : "memory");
     return r;
 }
 #define A(...) A_(__VA_ARGS__, 0, 0, 0, 0, 0)
@@ -210,6 +210,25 @@ static void mach(void)
     VERIF("mib", !A(SYS_mib, &v, -1) && !strcmp(v.val, "32"));
 }
 
+static void ajouts(void)
+{
+    unsigned char a[32] = { 0 }, b[32] = { 0 };
+    VERIF("getrandom", A(SYS_getrandom, a, 32) == 32 && A(SYS_getrandom, b, 32) == 32 && memcmp(a, b, 32));
+    int kq = (int)A(SYS_kqueue), t[2];
+    pipe(t);
+    struct kevent ch = { (unsigned long)t[0], EVFILT_READ, EV_ADD, 42 }, ev[2];
+    int ok = kq >= 0 && !A(SYS_kevent, kq, &ch, 1, 0, 0);
+    if (!fork()) { dort(5); ecrit(t[1], "x", 1); quitte(0); }
+    ok &= A(SYS_kevent, kq, 0, 0, ev, 2) == 1 && ev[0].udata == 42 && ev[0].filter == EVFILT_READ;
+    fin_de();
+    char c;
+    lit(t[0], &c, 1);
+    long d = tics();
+    ok &= A(SYS_kevent, kq, 0, 0, ev, 2) == 0 && tics() - d >= 200;     /* delai de 2 s */
+    VERIF("kqueue", ok);
+    ferme(t[0]); ferme(t[1]); ferme(kq);
+}
+
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
@@ -218,6 +237,7 @@ int main(int argc, char **argv)
     fichiers();
     processus();
     mach();
+    ajouts();
     printf("compat : fini\n");
     return 0;
 }

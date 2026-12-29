@@ -1,4 +1,4 @@
-/* Interface des appels « a la maniere de Linux » (linux/) et « a la maniere de XNU » (xnu/), partagee
+/* Interface des appels « a la maniere de Linux » (osfmk/linux) et « a la maniere de XNU » (osfmk, bsd), partagee
  * entre le noyau et les programmes. Numeros et structures sont ceux de ce noyau : rien n'est
  * compatible binaire avec Linux ni avec XNU. */
 #ifndef COMPAT_H
@@ -25,17 +25,17 @@
 #define ENODATA 61
 #define ENOTSUP 95
 
-/* ---------- linux/ : arguments dans rdi, rsi, rdx, r10, r8 ---------- */
+/* ---------- osfmk/linux : arguments dans rdi, rsi, rdx, r10, r8 ---------- */
 enum {
     SYS_LINUX = 100,
     SYS_eventfd = SYS_LINUX, SYS_timerfd_create, SYS_timerfd_settime, SYS_timerfd_gettime, SYS_signalfd, SYS_masque,
     SYS_inotify_init, SYS_inotify_add_watch, SYS_inotify_rm_watch, SYS_epoll_create, SYS_epoll_ctl, SYS_epoll_wait,
     SYS_memfd_create, SYS_mmap, SYS_munmap, SYS_mincore, SYS_mremap, SYS_madvise, SYS_flock, SYS_copy_file_range,
     SYS_prctl, SYS_sendmmsg, SYS_recvmmsg, SYS_sysinfo,
-    SYS_setxattr, SYS_getxattr, SYS_listxattr, SYS_removexattr,
+    SYS_setxattr, SYS_getxattr, SYS_listxattr, SYS_removexattr, SYS_getrandom,
     SYS_XNU = 200,
     SYS_host_info = SYS_XNU, SYS_mach_clock, SYS_semaphore, SYS_mach_task, SYS_mach_port, SYS_mach_msg,
-    SYS_mach_objet, SYS_mib,
+    SYS_mach_objet, SYS_mib, SYS_kqueue, SYS_kevent,
 };
 enum { EFD_SEMAPHORE = 1, GL_NONBLOCK = 2 };                 /* eventfd, timerfd, signalfd, inotify */
 enum { HORLOGE_REELLE, HORLOGE_MONOTONE, TFD_ABSTIME = 1 };
@@ -60,7 +60,7 @@ enum { XATTR_CREATE = 1, XATTR_REPLACE = 2 };
 #define XATTR_NAME_MAX 63
 #define XATTR_SIZE_MAX 256
 
-/* ---------- xnu/ ---------- */
+/* ---------- Mach et XNU ---------- */
 typedef unsigned mach_port_t, semaphore_t;
 enum { KERN_SUCCESS = 0, KERN_INVALID_ADDRESS = 1, KERN_NO_SPACE = 3, KERN_FAILURE = 5, KERN_INVALID_ARGUMENT = 4,
        KERN_NAME_EXISTS = 13, KERN_INVALID_NAME = 15, KERN_INVALID_RIGHT = 17, KERN_ABORTED = 14,
@@ -104,4 +104,7 @@ enum { MACH_MSG_SUCCESS = 0,
 enum { OBJET_PORT, OBJET_SEMAPHORE };
 struct mach_objet { int genre, pid; unsigned nom; int valeur, attentes; char inscrit[BOOTSTRAP_NAME_MAX]; };
 struct sysctl_val { char nom[48], val[64]; };
+enum { EVFILT_READ = -1, EVFILT_WRITE = -2 };
+enum { EV_ADD = 1, EV_DELETE = 2, EV_EOF = 0x8000 };
+struct kevent { unsigned long ident; int filter; unsigned flags; unsigned long udata; };
 #endif

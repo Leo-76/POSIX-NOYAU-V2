@@ -128,7 +128,7 @@ def pression():
         m.arrete()
 
 def compat():
-    print("appels de linux/ et de xnu/")
+    print("appels Linux et XNU")
     m = Machine(disque())
     try:
         m.attend("essai$ ")
@@ -136,7 +136,7 @@ def compat():
         for n in ("eventfd", "eventfd-attente", "timerfd", "signalfd", "epoll", "inotify",
                   "mmap-mincore", "mremap", "madvise", "projection-lecture-seule", "munmap", "memfd-copy_file_range",
                   "flock", "xattr", "prctl-nom", "prctl-mort-du-pere", "sockets-multiples", "sysinfo",
-                  "host_info", "horloges", "semaphores", "mach_msg", "inventaire", "task_info", "mib"):
+                  "host_info", "horloges", "semaphores", "mach_msg", "inventaire", "task_info", "mib", "getrandom", "kqueue"):
             verifie(n, "ESSAI %s OK" % n in r)
         verifie("aucune panique", "PANIQUE" not in m.tout)
     finally:

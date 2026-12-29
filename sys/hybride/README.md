@@ -13,6 +13,30 @@ make lancer     # console dans le terminal (commande arret, ou Ctrl-A puis X)
 Il faut `x86_64-elf-gcc`, `qemu-system-x86_64` et Python 3. `make lancer` ouvre les ports locaux 8007 (écho)
 et 8080 (HTTP).
 
+## Rangement
+
+L'arborescence est celle de XNU. C'est un seul noyau, écrit pour ce projet : ni le code d'Apple ni celui de
+Linux, et aucun de leurs programmes n'y tourne.
+
+| Dossier | Contenu |
+|---|---|
+| `osfmk/x86_64` | amorçage, interruptions |
+| `osfmk/kern`, `vm`, `ipc` | démarrage, ordonnanceur, mémoire, horloges, sémaphores, ports et messages Mach |
+| [`osfmk/linux`](osfmk/linux/README.md) | appels à la manière de Linux |
+| `bsd/kern`, `vfs`, `ufs` | processus, appels système, tubes, terminal, kqueue, fichiers |
+| `bsd/net`, `netinet` | routage, pile IP |
+| `iokit/` | pilotes disque et réseau |
+| `libkern/` | formatage, chaînes |
+| `pexpert/` | série, écran, clavier |
+| `user/`, `include/`, `tests/` | programmes, interface avec le noyau, essais |
+
+## ISO amorçable
+
+`make iso` (avec `CC=gcc LD=ld OBJCOPY=objcopy` sous Linux) fabrique `build/posix-noyau-v2.iso`, pour un
+démarrage BIOS (pas UEFI). Le noyau y
+a un écran texte et un clavier AZERTY (ou QWERTY), et utilise un disque en mémoire : rien n'est gardé après
+l'arrêt. L'entrée « AVEC DISQUE » **formate** le premier disque IDE s'il ne le reconnaît pas.
+
 ## Ce qu'il fait
 
 - Amorçage Multiboot 1, mode 64 bits, console série, interruptions (8259), horloge à 100 Hz.
@@ -26,43 +50,31 @@ et 8080 (HTTP).
 - Réseau : carte e1000, ARP, IPv4, ICMP, UDP, TCP ; écho (port 7), HTTP (port 80, `/www/index.html`),
   client TCP, ping. Adresse fixe 10.0.2.15 (réseau « user » de QEMU).
 
-## Appels à la manière de Linux et de XNU
-
-[`linux/`](linux/README.md) et [`xnu/`](xnu/README.md) reprennent `sys/gnu/linux/` et `sys/xnu/`, réécrits
-pour ce noyau. `include/compat.h` donne les numéros et les structures ; `kern/compat.c` fait la liaison.
-Pour cela le noyau a reçu : des projections anonymes, le masque des signaux, l'état « prêt » des
-descripteurs, et les avis de fermeture, de création et de suppression.
-
-## Sources officielles de Linux et de XNU
-
-[`vendor/`](vendor/README.md) les contient, sous leurs licences propres. `vendor/boot-linux.sh` compile et
-démarre ce Linux. Le noyau d'essai décrit ici n'en utilise rien.
-
 ## D'où vient le code
 
 ### Repris tel quel
 
 | Origine | Fichiers |
 |---|---|
-| BSD43-Mecanismes | `import/bsd43/` : processus, terminal, mbuf (tubes), prise (sockets locales), route |
-| BSD-KERNEL-DESIGN | `import/design/` : callout (minuteries), boot (ordre d'initialisation), buddy.c |
-| PILE-TCPIP | `import/pile/` : arp, icmp, tcp, udp |
-| FUNCTION-POSIX-24 | `import/px/` : fonctions de chaînes, ctype, strtol, qsort, bsearch (préfixe `px_` retiré à la compilation) |
+| BSD43-Mecanismes | `bsd/`, `osfmk/kern/` : processus, terminal, mbuf (tubes), prise (sockets locales), route |
+| BSD-KERNEL-DESIGN | `osfmk/kern/`, `osfmk/vm/` : callout (minuteries), boot (ordre d'initialisation), buddy.c |
+| PILE-TCPIP | `bsd/netinet/` : arp, icmp, tcp, udp |
+| FUNCTION-POSIX-24 | `libkern/px/` : fonctions de chaînes, ctype, strtol, qsort, bsearch (préfixe `px_` retiré à la compilation) |
 
 ### Adapté (les ajouts sont marqués « NOYAU-ESSAI » ou décrits en tête de fichier)
 
 | Fichier | Changement |
 |---|---|
-| `bsd43/ordonnanceur` | `ordo_retire`, pour un processus qui meurt |
-| `bsd43/allocateur` | 3 Mio au lieu de 256 Kio, `a_taille` pour `realloc` |
-| `bsd43/cache` | vrai disque au lieu d'un tableau, vidage dans l'ordre C-LOOK |
-| `bsd43/ffs` | montage d'un disque déjà formaté, lecture à une position, parcours d'un répertoire |
-| `bsd43/vnode` | recherche par système de fichiers, table de fichiers commune, attente, fermeture |
-| `design/buddy.h` | 128 Mio au lieu de 4 |
-| `design/clook` | `clook()` extrait de `dev.c` |
-| `pile/ip.c`, `pile.c`, `pile.h`, `interne.h` | le saut suivant vient de la table de routage |
-| `kern/net.c` | services d'écho et HTTP d'après `PILE-TCPIP/app/pile.c` |
-| `kern/vm.c` | l'horloge à deux aiguilles de `pagination.c` et le compteur de références de `memoire.c`, portés sur les tables de pages (les fichiers d'origine, qui simulent la mémoire, ne sont pas compilés) |
+| `osfmk/kern/ordonnanceur` | `ordo_retire`, pour un processus qui meurt |
+| `osfmk/kern/allocateur` | 3 Mio au lieu de 256 Kio, `a_taille` pour `realloc` |
+| `bsd/vfs/cache` | vrai disque au lieu d'un tableau, vidage dans l'ordre C-LOOK |
+| `bsd/ufs/ffs` | montage d'un disque déjà formaté, lecture à une position, parcours d'un répertoire |
+| `bsd/vfs/vnode` | recherche par système de fichiers, table de fichiers commune, attente, fermeture |
+| `osfmk/vm/buddy.h` | 128 Mio au lieu de 4 |
+| `bsd/dev/clook` | `clook()` extrait de `dev.c` |
+| `bsd/netinet/ip.c`, `pile.c`, `pile.h`, `interne.h` | le saut suivant vient de la table de routage |
+| `bsd/netinet/socket_inet.c` | services d'écho et HTTP d'après `PILE-TCPIP/app/pile.c` |
+| `osfmk/vm/vm_fault.c` | l'horloge à deux aiguilles de `pagination.c` et le compteur de références de `memoire.c`, portés sur les tables de pages (les fichiers d'origine, qui simulent la mémoire, ne sont pas compilés) |
 
 ### Écrit pour ce noyau
 
@@ -95,8 +107,8 @@ les essais. Aucun code tiers.
 
 `make test` : essais internes (mémoire, horloge), essais depuis le mode utilisateur, shell par la console,
 relecture du disque après redémarrage, réseau face à l'hôte, puis les essais utilisateur avec 40 pages en
-mémoire. Les appels de `linux/` et `xnu/` sont essayés par
-la commande `compat`. Le 29 décembre 2026 : 80/80 (avec `make test CC=gcc LD=ld OBJCOPY=objcopy` sous Linux).
+mémoire. Les appels Linux et XNU sont essayés par
+la commande `compat`. Le 29 décembre 2026 : 82/82 (avec `make test CC=gcc LD=ld OBJCOPY=objcopy` sous Linux).
 
 ## Essai avec les suites de Leo-76/Linux-Systems
 

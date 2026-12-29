@@ -8,32 +8,33 @@ B = build
 COMMUN = -std=gnu11 -O2 -g -Wall -Wextra -ffreestanding -fno-pie -fno-stack-protector -fno-builtin \
          -fno-tree-loop-distribute-patterns -mno-red-zone -mgeneral-regs-only -nostdinc -Iinclude \
          -isystem $(shell $(CC) -print-file-name=include)
-KFLAGS = $(COMMUN) -mcmodel=small
+# rangement : l'arborescence de XNU (osfmk, bsd, iokit, libkern, pexpert) ; ce qui est repris a la maniere
+# de Linux est dans osfmk/linux. Les en-tetes du noyau se trouvent par leur nom.
+KDIRS = osfmk/kern osfmk/vm osfmk/ipc osfmk/linux bsd/sys bsd/kern bsd/vfs bsd/ufs bsd/net bsd/netinet bsd/dev \
+        iokit/e1000 pexpert/i386
+KFLAGS = $(COMMUN) -mcmodel=small $(addprefix -iquote ,$(KDIRS))
 
 PXNOMS = memcpy memmove memset memcmp memmem strlen strcmp strncmp strcpy strncpy strchr strrchr strstr \
          strspn strcspn strtok_r strlcpy stpcpy stpncpy isupper islower isdigit isspace isalpha isalnum isprint atoi strtol qsort qsort_r bsearch
-PXFLAGS = $(foreach n,$(PXNOMS),-Dpx_$(n)=$(n)) -Iimport/px -w
-PXOBJ = $(patsubst import/px/%.c,$(B)/px/%.o,$(wildcard import/px/*.c))
+PXFLAGS = $(foreach n,$(PXNOMS),-Dpx_$(n)=$(n)) -Ilibkern/px -w
+PXOBJ = $(patsubst libkern/px/%.c,$(B)/px/%.o,$(wildcard libkern/px/*.c))
 
 PROGS = init essais sh boite compat
 # noms sous lesquels "boite" est installee dans /bin
 BOITE = cat ls echo mkdir rm wc ps kill sleep sync arret etat ping http
 UFLAGS = $(COMMUN) -Iuser -Wno-unused-value
-UCOMMUN = $(B)/u/user/crt.o $(B)/u/user/libu.o $(B)/u/commun/format.o $(PXOBJ)
+UCOMMUN = $(B)/u/user/crt.o $(B)/u/user/libu.o $(B)/u/libkern/format.o $(PXOBJ)
 BINS = $(PROGS:%=$(B)/bin/%)
 
-KSRC = $(wildcard commun/*.c) $(wildcard kern/*.c) $(wildcard linux/*.c) $(wildcard xnu/*.c) $(wildcard xnu/osfmk/*/*.c) $(wildcard xnu/bsd/kern/*.c) $(wildcard import/design/*.c) $(wildcard import/bsd43/*.c) $(wildcard import/pile/*.c)
-KOBJ = $(B)/k/kern/amorce.o $(B)/k/kern/trap_s.o $(patsubst %.c,$(B)/k/%.o,$(KSRC)) $(B)/programmes.o
+KSRC = $(filter-out libkern/px/%,$(shell find osfmk bsd iokit libkern pexpert -name '*.c' | sort))
+KOBJ = $(B)/k/osfmk/x86_64/start.o $(B)/k/osfmk/x86_64/entree.o $(patsubst %.c,$(B)/k/%.o,$(KSRC)) $(B)/programmes.o
 
 all: $(B)/noyau.elf
 
-$(B)/px/%.o: import/px/%.c
+$(B)/px/%.o: libkern/px/%.c
 	@mkdir -p $(@D)
 	$(CC) $(COMMUN) $(PXFLAGS) -c -o $@ $<
-$(B)/k/kern/amorce.o: kern/amorce.S
-	@mkdir -p $(@D)
-	$(CC) $(KFLAGS) -c -o $@ $<
-$(B)/k/kern/trap_s.o: kern/trap.S
+$(B)/k/%.o: %.S
 	@mkdir -p $(@D)
 	$(CC) $(KFLAGS) -c -o $@ $<
 $(B)/k/%.o: %.c
@@ -63,8 +64,8 @@ $(B)/programmes.o: $(B)/programmes.S $(BINS)
 	$(CC) $(KFLAGS) -c -o $@ $<
 
 # QEMU n'amorce en Multiboot qu'un ELF 32 bits : on change seulement l'enveloppe.
-$(B)/noyau64.elf: $(KOBJ) $(PXOBJ) kern/noyau.ld
-	$(LD) -n -z noexecstack -T kern/noyau.ld -o $@ $(KOBJ) $(PXOBJ)
+$(B)/noyau64.elf: $(KOBJ) $(PXOBJ) osfmk/x86_64/noyau.ld
+	$(LD) -n -z noexecstack -T osfmk/x86_64/noyau.ld -o $@ $(KOBJ) $(PXOBJ)
 $(B)/noyau.elf: $(B)/noyau64.elf
 	$(OBJCOPY) -O elf32-i386 $< $@
 
@@ -76,8 +77,10 @@ lancer: all
 	$(QEMU) -m 256 -kernel $(B)/noyau.elf -nographic -no-reboot \
 	  -drive file=$(B)/disque.img,format=raw,if=ide \
 	  -netdev user,id=n,hostfwd=tcp:127.0.0.1:8007-:7,hostfwd=tcp:127.0.0.1:8080-:80 -device e1000,netdev=n,romfile=
+iso: all
+	./iso.sh $(B)
 clean:
 	rm -rf $(B)
 .SECONDARY:
 -include $(shell find $(B) -name '*.d' 2>/dev/null)
-.PHONY: all test clean lancer
+.PHONY: all test clean lancer iso
