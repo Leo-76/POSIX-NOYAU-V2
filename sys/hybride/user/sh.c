@@ -110,7 +110,7 @@ int main(int argc, char **argv)
         ferme(d);
     }
     for (;;) {
-        printf("essai$ ");
+        printf("OPX$ ");
         long n = lit(0, ligne, sizeof ligne - 1);
         if (n < 0) continue;
         if (!n) { printf("exit\n"); return 0; }

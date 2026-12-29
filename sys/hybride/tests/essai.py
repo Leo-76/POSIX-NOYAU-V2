@@ -64,7 +64,7 @@ def amorcage():
         m.arrete()
     return m
 
-def cmd(m, ligne, motif="essai$ ", delai=20):
+def cmd(m, ligne, motif="OPX$ ", delai=20):
     m.envoie(ligne + "\n")
     return m.attend(motif, delai) or ""
 
@@ -73,7 +73,7 @@ def shell():
     d = disque()
     m = Machine(d)
     try:
-        verifie("invite et /etc/motd", m.attend("essai$ ") is not None and "Bienvenue" in m.tout)
+        verifie("invite et /etc/motd", m.attend("OPX$ ") is not None and "Bienvenue" in m.tout)
         verifie("echo et effacement", "bonjour\n" in cmd(m, "echo bonjouX\x7fr"))
         verifie("ligne effacee par ^U", "\nbon\n" in cmd(m, "echo mauvais\x15echo bon"))
         r = cmd(m, "ls /bin")
@@ -90,12 +90,12 @@ def shell():
         verifie("ps", "sleep" in cmd(m, "ps"))
         m.envoie("sleep 60\n"); time.sleep(0.5)
         m.envoie("\x03")
-        verifie("^C tue la commande d'avant-plan", "(code 130)" in (m.attend("essai$ ") or ""))
+        verifie("^C tue la commande d'avant-plan", "(code 130)" in (m.attend("OPX$ ") or ""))
         m.envoie("cat\n"); time.sleep(0.3)
         m.envoie("ligne lue\n"); m.attend("ligne lue\n")
         verifie("cat lit le terminal", m.attend("ligne lue\n") is not None)
         m.envoie("\x04")
-        verifie("^D finit la lecture", m.attend("essai$ ") is not None)
+        verifie("^D finit la lecture", m.attend("OPX$ ") is not None)
         cmd(m, "arret", "arret\n")
         m.p.wait(timeout=10)
         verifie("arret de la machine", m.p.returncode is not None)
@@ -103,7 +103,7 @@ def shell():
         m.arrete()
     m = Machine(d)                     # second demarrage sur le meme disque
     try:
-        m.attend("essai$ ")
+        m.attend("OPX$ ")
         verifie("disque relu apres redemarrage", "ffs monte" in m.tout and "persiste" in cmd(m, "cat /etc/d/g"))
     finally:
         m.arrete()
@@ -131,7 +131,7 @@ def compat():
     print("appels Linux et XNU")
     m = Machine(disque())
     try:
-        m.attend("essai$ ")
+        m.attend("OPX$ ")
         r = cmd(m, "compat", "compat : fini", 60)
         for n in ("eventfd", "eventfd-attente", "timerfd", "signalfd", "epoll", "inotify",
                   "mmap-mincore", "mremap", "madvise", "projection-lecture-seule", "munmap", "memfd-copy_file_range",
@@ -164,7 +164,7 @@ def reseau():
            "hostfwd=udp:127.0.0.1:%d-:7" % (pe, ph, pu), "-device", "e1000,netdev=n,romfile=")
     m = Machine(disque() + net)
     try:
-        verifie("carte trouvee", m.attend("essai$ ") is not None and "reseau : e1000" in m.tout)
+        verifie("carte trouvee", m.attend("OPX$ ") is not None and "reseau : e1000" in m.tout)
         verifie("ping passerelle", "3/3 recus" in cmd(m, "ping 10.0.2.2"))
         r = cmd(m, "http 10.0.2.2 %d /essai" % serveur.server_port, delai=30)
         verifie("client TCP vers l'hote (30 000 octets)", "page de l'hote /essai" in r and "FIN-HOTE" in r and r.count("x") >= 30000)
