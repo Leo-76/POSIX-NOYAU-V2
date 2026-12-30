@@ -1,4 +1,4 @@
-/* Allocateur buddy des pages physiques, repris de sys/hybride (BSD-KERNEL-DESIGN). */
+/* Allocateur buddy des pages physiques, repris de hybride/ (BSD-KERNEL-DESIGN). */
 #define BD_MAXORDER 18          /* 1 Gio : tout ce que le noyau adresse */
 #define BD_PAGES (1 << BD_MAXORDER)
 struct buddy { int next[BD_PAGES], prev[BD_PAGES], head[BD_MAXORDER + 1]; signed char order[BD_PAGES]; unsigned char isfree[BD_PAGES]; };

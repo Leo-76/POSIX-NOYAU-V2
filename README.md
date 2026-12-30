@@ -3,11 +3,11 @@
 ## Organisation
 
     sys/            noyau : amd64 (démarrage, interruptions), kern, vm, fs, net, netinet, dev, sys (k.h)
-    sys/hybride/    second noyau (NOYAU-BSD), expérimental, avec son propre Makefile ; voir son README
     sys/kern/       aussi les appels à la manière de Linux (README.linux)
     sys/bsd/        code noyau à la manière de BSD (voir son README), écrit ici ; V1 n'est compatible binaire ni
                     avec BSD, ni avec XNU, ni avec Linux
-    sys/hybride/osfmk/  appels Mach à la manière de XNU, compilés dans le noyau principal
+    sys/osfmk/      appels Mach à la manière de XNU
+    hybride/        second noyau (NOYAU-BSD), expérimental, avec son propre Makefile ; voir son README
     bin/            test, sh, psh (second shell), et boite qui réunit les utilitaires
     sbin/           init, disques, rcorder
     usr.bin/        newgrp, outils de développement, c17, as, ld, vi, réseau, commandes à la manière de la V7, pdp11...,
