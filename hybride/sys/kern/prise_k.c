@@ -1,8 +1,8 @@
-/* Sockets du domaine local : import/bsd43/prise derriere des descripteurs.
+/* Sockets du domaine local : sys/bsd43/prise derriere des descripteurs.
  * Le passage de descripteurs de prise.c n'est pas branche. */
 #include "proc.h"
 #include "fs.h"
-#include "../import/bsd43/prise.h"
+#include "../bsd43/prise.h"
 
 static struct domaine dom;
 static struct vnode vp[PNB];

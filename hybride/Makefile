@@ -12,43 +12,44 @@ KFLAGS = $(COMMUN) -mcmodel=small
 
 PXNOMS = memcpy memmove memset memcmp memmem strlen strcmp strncmp strcpy strncpy strchr strrchr strstr \
          strspn strcspn strtok_r strlcpy stpcpy stpncpy isupper islower isdigit isspace isalpha isalnum isprint atoi strtol qsort qsort_r bsearch
-PXFLAGS = $(foreach n,$(PXNOMS),-Dpx_$(n)=$(n)) -Iimport/px -w
-PXOBJ = $(patsubst import/px/%.c,$(B)/px/%.o,$(wildcard import/px/*.c))
+PXFLAGS = $(foreach n,$(PXNOMS),-Dpx_$(n)=$(n)) -Ilib/libpx -w
+PXOBJ = $(patsubst lib/libpx/%.c,$(B)/px/%.o,$(wildcard lib/libpx/*.c))
 
 PROGS = init essais sh boite
 # noms sous lesquels "boite" est installee dans /bin
 BOITE = cat ls echo mkdir rm wc ps kill sleep sync arret etat ping http
-UFLAGS = $(COMMUN) -Iuser -Wno-unused-value
-UCOMMUN = $(B)/u/user/crt.o $(B)/u/user/libu.o $(B)/u/commun/format.o $(PXOBJ)
+UFLAGS = $(COMMUN) -Ilib/libu -Wno-unused-value
+UCOMMUN = $(B)/u/lib/libu/crt.o $(B)/u/lib/libu/libu.o $(B)/u/lib/libformat/format.o $(PXOBJ)
 BINS = $(PROGS:%=$(B)/bin/%)
+vpath %.c bin/boite bin/sh sbin/init tests
 
-KSRC = $(wildcard commun/*.c) $(wildcard kern/*.c) $(wildcard import/design/*.c) $(wildcard import/bsd43/*.c) $(wildcard import/pile/*.c)
-KOBJ = $(B)/k/kern/amorce.o $(B)/k/kern/trap_s.o $(patsubst %.c,$(B)/k/%.o,$(KSRC)) $(B)/programmes.o
+KSRC = $(wildcard lib/libformat/*.c) $(wildcard sys/kern/*.c) $(wildcard sys/design/*.c) $(wildcard sys/bsd43/*.c) $(wildcard sys/netinet/*.c)
+KOBJ = $(B)/k/sys/kern/amorce.o $(B)/k/sys/kern/trap_s.o $(patsubst %.c,$(B)/k/%.o,$(KSRC)) $(B)/programmes.o
 
 all: $(B)/noyau.elf
 
-$(B)/px/%.o: import/px/%.c
+$(B)/px/%.o: lib/libpx/%.c
 	@mkdir -p $(@D)
 	$(CC) $(COMMUN) $(PXFLAGS) -c -o $@ $<
-$(B)/k/kern/amorce.o: kern/amorce.S
+$(B)/k/sys/kern/amorce.o: sys/kern/amorce.S
 	@mkdir -p $(@D)
 	$(CC) $(KFLAGS) -c -o $@ $<
-$(B)/k/kern/trap_s.o: kern/trap.S
+$(B)/k/sys/kern/trap_s.o: sys/kern/trap.S
 	@mkdir -p $(@D)
 	$(CC) $(KFLAGS) -c -o $@ $<
 $(B)/k/%.o: %.c
 	@mkdir -p $(@D)
 	$(CC) $(KFLAGS) -MMD -c -o $@ $<
 
-$(B)/u/user/crt.o: user/crt.S
+$(B)/u/lib/libu/crt.o: lib/libu/crt.S
 	@mkdir -p $(@D)
 	$(CC) $(UFLAGS) -c -o $@ $<
 $(B)/u/%.o: %.c
 	@mkdir -p $(@D)
 	$(CC) $(UFLAGS) -MMD -c -o $@ $<
-$(B)/bin/%: $(B)/u/user/%.o $(UCOMMUN) user/user.ld
+$(B)/bin/%: $(B)/u/%.o $(UCOMMUN) lib/libu/user.ld
 	@mkdir -p $(@D)
-	$(LD) -z noexecstack -z max-page-size=4096 --gc-sections -s -T user/user.ld -o $@ $< $(UCOMMUN)
+	$(LD) -z noexecstack -z max-page-size=4096 --gc-sections -s -T lib/libu/user.ld -o $@ $< $(UCOMMUN)
 
 # les programmes sont incorpores au noyau
 $(B)/programmes.S: Makefile
@@ -63,8 +64,8 @@ $(B)/programmes.o: $(B)/programmes.S $(BINS)
 	$(CC) $(KFLAGS) -c -o $@ $<
 
 # QEMU n'amorce en Multiboot qu'un ELF 32 bits : on change seulement l'enveloppe.
-$(B)/noyau64.elf: $(KOBJ) $(PXOBJ) kern/noyau.ld
-	$(LD) -n -z noexecstack -T kern/noyau.ld -o $@ $(KOBJ) $(PXOBJ)
+$(B)/noyau64.elf: $(KOBJ) $(PXOBJ) sys/kern/noyau.ld
+	$(LD) -n -z noexecstack -T sys/kern/noyau.ld -o $@ $(KOBJ) $(PXOBJ)
 $(B)/noyau.elf: $(B)/noyau64.elf
 	$(OBJCOPY) -O elf32-i386 $< $@
 

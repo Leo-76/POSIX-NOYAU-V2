@@ -1,8 +1,8 @@
-/* Pages physiques : allocateur buddy (import/design/buddy, BSD-KERNEL-DESIGN).
- * Tas du noyau : puissances de deux (import/bsd43/allocateur, BSD43-Mecanismes). */
+/* Pages physiques : allocateur buddy (sys/design/buddy, BSD-KERNEL-DESIGN).
+ * Tas du noyau : puissances de deux (sys/bsd43/allocateur, BSD43-Mecanismes). */
 #include "mem.h"
-#include "../import/design/buddy.h"
-#include "../import/bsd43/allocateur.h"
+#include "../design/buddy.h"
+#include "../bsd43/allocateur.h"
 
 #define DEBUT_PAGES 0x1000000ull         /* 16 Mio */
 static struct buddy buddy;

@@ -5,7 +5,7 @@ typedef struct { int quot, rem; } div_t;
 typedef struct { long quot, rem; } ldiv_t;
 typedef struct { long long quot, rem; } lldiv_t;
 typedef int wchar_px_t;
-/* malloc/calloc/realloc/free : allocateur du noyau (kern/mem.c). Le reste : import/px. */
+/* malloc/calloc/realloc/free : allocateur du noyau (sys/kern/mem.c). Le reste : lib/libpx. */
 void *malloc(size_t);
 void *calloc(size_t, size_t);
 void *realloc(void *, size_t);

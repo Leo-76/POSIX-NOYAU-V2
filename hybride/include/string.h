@@ -1,6 +1,6 @@
 #ifndef ESSAI_STRING_H
 #define ESSAI_STRING_H
-/* Fonctions fournies par import/px (FUNCTION-POSIX-24), renommees sans prefixe a la compilation. */
+/* Fonctions fournies par lib/libpx (FUNCTION-POSIX-24), renommees sans prefixe a la compilation. */
 #include <stddef.h>
 void *memcpy(void *, const void *, size_t);
 void *memmove(void *, const void *, size_t);

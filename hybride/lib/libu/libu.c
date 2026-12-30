@@ -1,5 +1,5 @@
 /* Bibliotheque des programmes : appels systeme et printf. Les chaines, qsort, etc. viennent
- * de import/px (FUNCTION-POSIX-24). */
+ * de lib/libpx (FUNCTION-POSIX-24). */
 #include "u.h"
 #include <format.h>
 int errno;

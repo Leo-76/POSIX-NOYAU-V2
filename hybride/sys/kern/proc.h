@@ -2,8 +2,8 @@
 #define PROC_H
 #include "mem.h"
 #include "fs.h"
-#include "../import/bsd43/processus.h"
-#include "../import/bsd43/ordonnanceur.h"
+#include "../bsd43/processus.h"
+#include "../bsd43/ordonnanceur.h"
 #define PILE_NOYAU (32 * 1024)
 
 struct kproc {

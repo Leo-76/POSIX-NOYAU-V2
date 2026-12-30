@@ -1,10 +1,10 @@
-/* Entree du noyau : initialisation ordonnee (import/design/boot, facon SYSINIT). */
+/* Entree du noyau : initialisation ordonnee (sys/design/boot, facon SYSINIT). */
 #include "noyau.h"
 #include "proc.h"
 #include "essais_k.h"
 #include "ecran.h"
 #include "mem.h"
-#include "../import/design/boot.h"
+#include "../design/boot.h"
 
 static char ligne_cmd[128];
 static int essai;

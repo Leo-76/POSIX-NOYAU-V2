@@ -1,7 +1,7 @@
-/* Tubes : chaines de mbufs (import/bsd43/mbuf) derriere deux vnodes-descripteurs. */
+/* Tubes : chaines de mbufs (sys/bsd43/mbuf) derriere deux vnodes-descripteurs. */
 #include "proc.h"
 #include "fs.h"
-#include "../import/bsd43/mbuf.h"
+#include "../bsd43/mbuf.h"
 
 #define NTUBES 16
 static struct tubek { struct tube t; struct vnode v; int lecteurs, redacteurs; } tubes[NTUBES];

@@ -14,7 +14,7 @@ struct cache {
     struct tampon t[NTAMPONS], *hache[NHACHE], libre;
     unsigned long lectures, ecritures;
 };
-/* NOYAU-BSD : le disque est atteint par ces deux fonctions (fournies par kern/fs.c) */
+/* NOYAU-BSD : le disque est atteint par ces deux fonctions (fournies par sys/kern/fs.c) */
 void disque_lit_bloc(int bloc, void *d);
 void disque_ecrit_bloc(int bloc, const void *s);
 void cache_init(struct cache *c, unsigned char *disque, int nblocs);

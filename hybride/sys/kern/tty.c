@@ -1,7 +1,7 @@
-/* Terminal sur le port serie : discipline de ligne import/bsd43/terminal (canonique, effacement,
- * ^U, ^W, ^D, ^C, ^\), groupes d'avant-plan import/bsd43/processus. */
+/* Terminal sur le port serie : discipline de ligne sys/bsd43/terminal (canonique, effacement,
+ * ^U, ^W, ^D, ^C, ^\), groupes d'avant-plan sys/bsd43/processus. */
 #include "proc.h"
-#include "../import/bsd43/terminal.h"
+#include "../bsd43/terminal.h"
 
 static struct terminal term;
 static void vide_sortie(void) { serie_ecrit(term.sortie, (size_t)term.ns); term.ns = 0; }

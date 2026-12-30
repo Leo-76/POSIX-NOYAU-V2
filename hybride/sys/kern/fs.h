@@ -1,7 +1,7 @@
 #ifndef FS_H
 #define FS_H
 #include "noyau.h"
-#include "../import/bsd43/vnode.h"
+#include "../bsd43/vnode.h"
 #include <abi.h>
 void fs_init(void);
 void fs_sync(void);

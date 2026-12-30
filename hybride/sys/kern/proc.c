@@ -1,6 +1,6 @@
 /* Processus.
- * - numeros, parente, zombies, orphelins, signaux : import/bsd43/processus (BSD43-Mecanismes) ;
- * - choix du processus : import/bsd43/ordonnanceur (files de priorite a retroaction) ;
+ * - numeros, parente, zombies, orphelins, signaux : sys/bsd43/processus (BSD43-Mecanismes) ;
+ * - choix du processus : sys/bsd43/ordonnanceur (files de priorite a retroaction) ;
  * ici : espaces d'adressage, piles noyau, changement de contexte, chargement ELF.
  * Le noyau n'est pas preemptible : interruptions masquees sauf en mode utilisateur et au repos. */
 #include "proc.h"

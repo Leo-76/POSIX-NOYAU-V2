@@ -1,12 +1,12 @@
 /* Systeme de fichiers :
- *   vnodes et descripteurs : import/bsd43/vnode ; format sur disque : import/bsd43/ffs ;
- *   tampons : import/bsd43/cache (ecriture differee, vidage dans l'ordre C-LOOK) ; pilote : ata.c.
+ *   vnodes et descripteurs : sys/bsd43/vnode ; format sur disque : sys/bsd43/ffs ;
+ *   tampons : sys/bsd43/cache (ecriture differee, vidage dans l'ordre C-LOOK) ; pilote : ata.c.
  * La racine est le ffs ; /tmp et /dev sont des systemes en memoire montes dessus. */
 #include "fs.h"
 #include "mem.h"
 #include "programmes.h"
-#include "../import/bsd43/cache.h"
-#include "../import/bsd43/ffs.h"
+#include "../bsd43/cache.h"
+#include "../bsd43/ffs.h"
 
 #define NBLOCS (NGROUPES * BGROUPE)      /* 4096 blocs de 1 Kio */
 #define FICHIER_MAX (256 * 1024)

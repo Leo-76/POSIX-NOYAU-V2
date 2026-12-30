@@ -16,6 +16,22 @@ make lancer     # console dans le terminal (commande arret, ou Ctrl-A puis X)
 Il faut `x86_64-elf-gcc`, `qemu-system-x86_64` et Python 3. `make lancer` ouvre les ports locaux 8007 (écho)
 et 8080 (HTTP).
 
+## Rangement
+
+Comme à la racine du dépôt (`bsd/`, `gnu/`, `xnu/`), un dossier par usage :
+
+```
+bin/          sh, boite (cat, ls, echo, ...)
+sbin/         init
+lib/          libu (programmes), libpx (chaînes), libformat (printf, aussi utilisé par le noyau)
+include/      en-têtes
+sys/kern/     le noyau
+sys/bsd43/    mécanismes de BSD43-Mecanismes
+sys/design/   mécanismes de BSD-KERNEL-DESIGN
+sys/netinet/  pile réseau
+tests/        essais
+```
+
 ## Ce qu'il fait
 
 - Amorçage Multiboot 1, mode 64 bits, console série, interruptions (8259), horloge à 100 Hz.
@@ -35,10 +51,10 @@ et 8080 (HTTP).
 
 | Origine | Fichiers |
 |---|---|
-| BSD43-Mecanismes | `import/bsd43/` : processus, terminal, mbuf (tubes), prise (sockets locales), route |
-| BSD-KERNEL-DESIGN | `import/design/` : callout (minuteries), boot (ordre d'initialisation), buddy.c |
-| PILE-TCPIP | `import/pile/` : arp, icmp, tcp, udp |
-| FUNCTION-POSIX-24 | `import/px/` : fonctions de chaînes, ctype, strtol, qsort, bsearch (préfixe `px_` retiré à la compilation) |
+| BSD43-Mecanismes | `sys/bsd43/` : processus, terminal, mbuf (tubes), prise (sockets locales), route |
+| BSD-KERNEL-DESIGN | `sys/design/` : callout (minuteries), boot (ordre d'initialisation), buddy.c |
+| PILE-TCPIP | `sys/netinet/` : arp, icmp, tcp, udp |
+| FUNCTION-POSIX-24 | `lib/libpx/` : fonctions de chaînes, ctype, strtol, qsort, bsearch (préfixe `px_` retiré à la compilation) |
 
 ### Adapté (les ajouts sont marqués « NOYAU-BSD » ou décrits en tête de fichier)
 
@@ -52,8 +68,8 @@ et 8080 (HTTP).
 | `design/buddy.h` | 128 Mio au lieu de 4 |
 | `design/clook` | `clook()` extrait de `dev.c` |
 | `pile/ip.c`, `pile.c`, `pile.h`, `interne.h` | le saut suivant vient de la table de routage |
-| `kern/net.c` | services d'écho et HTTP d'après `PILE-TCPIP/app/pile.c` |
-| `kern/vm.c` | l'horloge à deux aiguilles de `pagination.c` et le compteur de références de `memoire.c`, portés sur les tables de pages (les fichiers d'origine, qui simulent la mémoire, ne sont pas compilés) |
+| `sys/kern/net.c` | services d'écho et HTTP d'après `PILE-TCPIP/app/pile.c` |
+| `sys/kern/vm.c` | l'horloge à deux aiguilles de `pagination.c` et le compteur de références de `memoire.c`, portés sur les tables de pages (les fichiers d'origine, qui simulent la mémoire, ne sont pas compilés) |
 
 ### Écrit pour ce noyau
 

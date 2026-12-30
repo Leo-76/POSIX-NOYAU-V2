@@ -5,7 +5,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <stdlib.h>
-#include "../import/design/callout.h"
+#include "../design/callout.h"
 
 static inline void outb(uint16_t p, uint8_t v) { __asm__ volatile("outb %0,%1" : : "a"(v), "Nd"(p)); }
 static inline void outw(uint16_t p, uint16_t v) { __asm__ volatile("outw %0,%1" : : "a"(v), "Nd"(p)); }
@@ -34,6 +34,6 @@ void trap_init(void);
 void trap_pile_noyau(uint64_t sommet);
 void trap_irq_active(int irq);
 extern volatile uint64_t tics;              /* 100 par seconde */
-extern struct wheel roue;                   /* minuteries (import/design/callout) */
+extern struct wheel roue;                   /* minuteries (sys/design/callout) */
 #define HZ 100
 #endif

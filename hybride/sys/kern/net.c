@@ -1,11 +1,11 @@
-/* Reseau : import/pile (PILE-TCPIP, sans entrees-sorties) entre le pilote e1000, l'horloge et les
- * descripteurs. Saut suivant : import/bsd43/route (prefixe le plus long).
+/* Reseau : sys/netinet (PILE-TCPIP, sans entrees-sorties) entre le pilote e1000, l'horloge et les
+ * descripteurs. Saut suivant : sys/bsd43/route (prefixe le plus long).
  * Services du noyau, adaptes de PILE-TCPIP app/pile.c : echo TCP et UDP (port 7), HTTP (port 80).
  * Adresses fixes du reseau "user" de QEMU. */
 #include "proc.h"
 #include "e1000.h"
-#include "../import/pile/pile.h"
-#include "../import/bsd43/route.h"
+#include "../netinet/pile.h"
+#include "../bsd43/route.h"
 
 #define IP(a, b, c, d) ((uint32_t)(a) << 24 | (b) << 16 | (c) << 8 | (d))
 #define MOI        IP(10, 0, 2, 15)

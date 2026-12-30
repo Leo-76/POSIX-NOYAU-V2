@@ -169,7 +169,7 @@ static long appel(struct cadre_trap *c)
     }
     case SYS_kill: return proc_tue((int)a, (int)b);
     case SYS_dort: {
-        /* une minuterie (import/design/callout) par processus */
+        /* une minuterie (sys/design/callout) par processus */
         static struct callout m[PMAX];
         callout_reset(&roue, &m[pid_courant], a, reveil, &m[pid_courant]);
         dormir(&m[pid_courant]);
