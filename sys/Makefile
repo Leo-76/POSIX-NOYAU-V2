@@ -4,7 +4,7 @@ include $(TOP)/share/mk/bsd.own.mk
 
 KFLAGS = $(COMMUN) -iquote $(TOP)/include -iquote sys -iquote osfmk/ipc -mgeneral-regs-only -mcmodel=kernel -fno-tree-loop-distribute-patterns
 # /bin, dans l'ordre d'installation
-PROGS = init sh boite essais newgrp planif essai_if essai_fp vi essai_vi essai_reseau essai_base c17 essai_c17 \
+PROGS = init sh boite essais newgrp planif essai_if essai_fp vi essai_vi essai_reseau essai_base c17 essai_c17 python \
         ar nm strip m4 patch make awk lex yacc cflow ctags cxref essai_devt essai_plus ipcs ipcrm essai_noyau \
         sha256sum sha512sum chiffre passwd su login host netstat paquet essai_crypto trace psh pdp11 man tzsel ldate kbdmap base64 json ping bip souris outils7 jeux ifconfig nc as ld disques compta adb prof lint texte liaison f77 iconv gencat sccs mailx localedef lp tac shuf stat sw_vers sysctl vm_stat hostinfo pagesize lsmp vmmap taskinfo jot lam rs nproc md5sum sha1sum truncate printenv whoami mktemp hostname groups uptime column hexdump dmesg pgrep pkill killall getopt uuidgen proccontrol ktrace kdump procstat whereis colrm fsync pwait domainname reboot shutdown fsck less lockf cpio gzip script top users number caesar pom chroot daemon adduser service nologin vipw syslogd zdump getfattr setfattr flock inotifywait essai_lib essai_systeme essai_noyau2 essai_echange etat test fmt install sdiff unifdef vis unvis soelim ident shar getent apply w vmstat lastcomm limits locate leave ministat pciconf mtree sysrc periodic newsyslog rcorder ncal fetch whois dtrace
 # programmes installes hors de /bin : chemin dans build/, installes sous /usr

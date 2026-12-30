@@ -18,7 +18,7 @@ truncate -s 256M disque.img
 qemu-system-x86_64 -m 256 -cdrom posix-noyau.iso -boot d -drive file=disque.img,format=raw,if=ide
 ```
 
-Dans le système : `ls /bin` (les commandes), `cat /etc/aide`, `c17 -o tri /usr/share/exemples/tri.c`, `essais`, `etat` (mémoire et échange), `arret`.
+Dans le système : `ls /bin` (les commandes), `cat /etc/aide`, `c17 -o tri /usr/share/exemples/tri.c`, `python`, `essais`, `etat` (mémoire et échange), `arret`.
 
 Pour construire depuis les sources, sous Linux x86_64 avec gcc : `make CROSS=`, puis `make iso CROSS=`
 (grub-mkrescue et xorriso, ou Docker). `make test CROSS=` lance les essais sous QEMU.
