@@ -1,0 +1,15 @@
+python - interpreter du Python (MicroPython)
+
+SYNOPSIS
+    python [-c commande | script [argument...]]
+
+DESCRIPTION
+    Sans argument, ouvre la boucle interactive ; Ctrl-D la quitte, Ctrl-C
+    interrompt le programme en cours. Avec -c, execute la commande donnee ;
+    sinon execute le script, dont les arguments sont dans sys.argv.
+
+    C'est MicroPython, un petit interpreteur de Python 3 : ni pip, ni la
+    bibliotheque standard de CPython. help('modules') liste ce qui est la.
+
+CODE DE RETOUR
+    0, l'argument de sys.exit, ou 1 apres une exception.

@@ -27,7 +27,8 @@ def fautes_de(nom, contenu):
         yield 0, "pas de fin de ligne a la fin"
     for n, ligne in enumerate(texte.split("\n"), 1):
         for a in ADRESSE.finditer(ligne):
-            if not ADMISES.search(a.group(0)):
+            # le code repris garde les mentions de droits de ses auteurs
+            if not ADMISES.search(a.group(0)) and not nom.startswith("contrib/micropython/"):
                 yield n, "adresse : " + a.group(0)
         if nom not in PARLE_DES_MOTS and AFFIRMATION.search(ligne) and not NEGATION.search(ligne):
             yield n, "affirmation de conformite ou de certification"
