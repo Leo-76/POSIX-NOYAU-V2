@@ -1,7 +1,7 @@
 /* read, write et leurs variantes, ioctl, select, pselect et poll (on reexamine les
    descripteurs a chaque tic) */
 #include "k.h"
-#include "../../dev/pilote.h"
+#include "../dev/pilote.h"
 
 static long read_fichier(struct file *f, u64 buf, u64 n)
 {

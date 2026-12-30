@@ -2,7 +2,7 @@
    MAP_SHARED sur un fichier projette les pages memes du fichier (il vit en memoire) : read,
    write et les projections voient la meme chose. */
 #include "k.h"
-#include "../../vm/mmap.h"
+#include "../vm/mmap.h"
 
 long sys_mmap(u64 u)
 {

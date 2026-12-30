@@ -1,7 +1,7 @@
 /* Appels sur les fichiers et les systemes de fichiers : ouvrir, decrire, creer, renommer, droits, dates */
 #include "k.h"
 #include "vfs.h"
-#include "../../dev/pilote.h"
+#include "../dev/pilote.h"
 
 static long remplit_stat(struct inode *ip, struct file *f, u64 u)
 {
