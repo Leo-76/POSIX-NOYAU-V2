@@ -1,7 +1,7 @@
 /* execve et fexecve ; le chargement de l'executable est dans sys/kern/exec */
 #include "k.h"
-#include "exec/exec.h"
-#include "vfs.h"
+#include "../../kern/exec/exec.h"
+#include "../vfs/vfs.h"
 
 long sys_execve(const char *chemin, u64 argv, u64 envp)
 {
