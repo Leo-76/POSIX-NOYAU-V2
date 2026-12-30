@@ -10,10 +10,10 @@ else:
     _uefi = Machine(_image, ["-m", "256", "-bios", _firmware, "-monitor", "unix:%s,server,nowait" % _mon])
     _menu = _uefi.attend(b"BdsDxe: starting", 60)
     _vu, _fin = "", time.time() + 30
-    while _menu and "shell POSIX" not in _vu and time.time() < _fin:     # le menu ne dit rien sur la liaison serie
+    while _menu and "marrer normalement" not in _vu and time.time() < _fin:     # le menu ne dit rien sur la liaison serie
         time.sleep(0.5)
         _vu = "\n".join(lignes(racine, capture(_mon)))
-    verifie("UEFI : le menu de demarrage est dessine", "marrer le shell POSIX" in _vu, _vu)
+    verifie("UEFI : le menu de demarrage est dessine", "marrer normalement" in _vu, _vu)
     verifie("UEFI : le noyau demarre jusqu'au shell", _uefi.demarre(60))
     _sortie, _code = _uefi.lance("printf '\\033[2J\\033[H'; echo 'ECRAN abcXYZ 0123 {|}~'")
     time.sleep(0.5)

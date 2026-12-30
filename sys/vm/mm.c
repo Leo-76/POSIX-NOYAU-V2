@@ -2,6 +2,7 @@
    Chaque processus a son PML4 et sa PDPT ; l'entree 0 (0-1 Go) designe le repertoire
    du noyau (supervision), l'entree 1 (1-2 Go) les pages du programme. */
 #include "k.h"
+#include "buddy.h"
 #include "mm/mm_init.c"
 #include "mm/page_alloc.c"
 #include "mm/page_ref.c"
