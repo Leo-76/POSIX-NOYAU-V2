@@ -1,5 +1,6 @@
 /* Port serie COM1 (console) et printf du noyau. */
 #include "noyau.h"
+#include "ecran.h"
 #include <format.h>
 #define COM 0x3F8
 int errno;                                   /* demande par les fonctions px_ */
@@ -10,9 +11,9 @@ void console_init(void)
     outb(COM + 3, 3); outb(COM + 2, 0xC7); outb(COM + 4, 0x0B);
     outb(COM + 1, 1);                        /* interruption a la reception */
 }
-void serie_car(char c) { while (!(inb(COM + 5) & 0x20)) ; outb(COM, (uint8_t)c); }
+void serie_car(char c) { while (!(inb(COM + 5) & 0x20)) ; outb(COM, (uint8_t)c); ecran_car(c); }
 void serie_ecrit(const char *s, size_t n) { while (n--) serie_car(*s++); }
-int serie_lit(void) { return inb(COM + 5) & 1 ? inb(COM) : -1; }
+int serie_lit(void) { return inb(COM + 5) & 1 ? inb(COM) : clavier_lit(); }
 
 struct tampon_sortie { char *d; size_t max, n; };
 static void met(void *ctx, char c)

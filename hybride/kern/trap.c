@@ -52,4 +52,5 @@ void trap_init(void)
     outb(0x43, 0x36); outb(0x40, (uint8_t)div); outb(0x40, (uint8_t)(div >> 8));
     trap_irq_active(0);
     trap_irq_active(4);
+    trap_irq_active(1);                      /* clavier */
 }

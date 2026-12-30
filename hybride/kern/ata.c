@@ -1,6 +1,7 @@
 /* Disque IDE primaire maitre, LBA28, en attente active (PIO). */
 #include "mem.h"
 static int etat = -1;
+int ata_interdit;
 
 static int attend(int drq)
 {
@@ -14,6 +15,7 @@ static int attend(int drq)
 }
 int ata_present(void)
 {
+    if (ata_interdit) return 0;
     if (etat < 0) {
         outb(0x3F6, 2);                      /* pas d'interruption */
         outb(0x1F6, 0xE0);

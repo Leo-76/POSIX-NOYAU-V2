@@ -114,7 +114,7 @@ int main(int argc, char **argv)
     }
     for (;;) {
         while (recolte() > 0) ;                /* les taches de fond terminees rendent leur place */
-        printf("essai$ ");
+        printf("OPX$ ");
         long n = lit(0, ligne, sizeof ligne - 1);
         if (n < 0) continue;
         if (!n) { printf("exit\n"); return 0; }

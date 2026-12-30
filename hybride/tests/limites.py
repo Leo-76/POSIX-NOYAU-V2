@@ -14,7 +14,7 @@ def disque_plein():
     d = disque()
     m = Machine(d)
     try:
-        m.attend("essai$ ")
+        m.attend("OPX$ ")
         cmd(m, "echo temoin-intact > /etc/temoin")
         cmd(m, "echo " + "a" * 63 + " > /s0")
         for i in range(6):
@@ -54,7 +54,7 @@ def processus():
     print("trop de processus")
     m = Machine(disque())
     try:
-        m.attend("essai$ ")
+        m.attend("OPX$ ")
         for _ in range(40):
             cmd(m, "sleep 20 &")
         verifie("table pleine : noyau vivant", "PANIQUE" not in m.tout)
@@ -73,7 +73,7 @@ def processus():
         cmd(m, "echo " + "m " * 200)
         verifie("ligne de 400 caracteres", vivant(m))
         m.envoie("x" * 2000 + "\n")
-        m.attend("essai$ ")
+        m.attend("OPX$ ")
         verifie("ligne de 2000 caracteres", vivant(m))
     finally:
         m.arrete()
@@ -83,14 +83,14 @@ def coupure():
     d = disque()
     m = Machine(d)
     try:
-        m.attend("essai$ ")
+        m.attend("OPX$ ")
         cmd(m, "echo garde > /etc/garde ; sync")
         cmd(m, "echo pas-encore-ecrit > /etc/volatil")
     finally:
         m.arrete()                      # QEMU tue : aucune ecriture de plus
     m = Machine(d)
     try:
-        verifie("redemarre apres coupure", m.attend("essai$ ") is not None and "PANIQUE" not in m.tout)
+        verifie("redemarre apres coupure", m.attend("OPX$ ") is not None and "PANIQUE" not in m.tout)
         verifie("ce qui a ete synchronise est relu", "\ngarde\n" in cmd(m, "cat /etc/garde"))
     finally:
         m.arrete()
@@ -110,7 +110,7 @@ def connexions():
         except OSError:
             return False
     try:
-        m.attend("essai$ ")
+        m.attend("OPX$ ")
         ouvertes = [socket.create_connection(("127.0.0.1", pe), timeout=8) for _ in range(60)]
         time.sleep(2)
         verifie("60 connexions ouvertes : noyau vivant", vivant(m))

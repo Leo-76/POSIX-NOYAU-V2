@@ -23,6 +23,7 @@ int  esp_faute(struct espace *e, uint64_t va, int ecrit);        /* 0 : traitee 
 int  esp_verifie(struct espace *e, uint64_t va, size_t n, int ecrit);
 
 /* ata.c : disque IDE en PIO */
+extern int ata_interdit;                 /* option « ramdisque » : aucun acces au disque */
 int  ata_present(void);
 int  ata_lit(uint32_t secteur, void *d, int n);
 int  ata_ecrit(uint32_t secteur, const void *s, int n);

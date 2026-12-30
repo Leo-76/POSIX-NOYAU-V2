@@ -2,6 +2,8 @@
 #include "noyau.h"
 #include "proc.h"
 #include "essais_k.h"
+#include "ecran.h"
+#include "mem.h"
 #include "../import/design/boot.h"
 
 static char ligne_cmd[128];
@@ -32,7 +34,7 @@ void trap(struct cadre_trap *c)
         if ((int)c->num - 32 == net_irq()) net_interruption();    /* ligne a niveau : avant l'acquittement */
         if (c->num >= 40) outb(0xA0, 0x20);
         outb(0x20, 0x20);
-        if (c->num == 36) tty_interruption();
+        if (c->num == 36 || c->num == 33) tty_interruption();
     } else if (c->num == 3 && !utilisateur) {
         kprintf("point d'arret a %p\n", (void *)c->rip);
     } else {
@@ -68,6 +70,8 @@ void kmain(uint32_t magie, const uint32_t *info)
     char *suite, *mot = strtok_r(ligne_cmd, " ", &suite);
     while (mot && (mot = strtok_r(NULL, " ", &suite))) {
         if (!strcmp(mot, "essai")) essai = 1;
+        else if (!strcmp(mot, "ramdisque")) ata_interdit = 1;     /* ne touche a aucun disque */
+        else if (!strcmp(mot, "qwerty")) clavier_qwerty = 1;
         else if (!strncmp(mot, "cadres=", 7)) cadres = mot;
     }
     if (cadres) cadres_max = atoi(cadres + 7);
