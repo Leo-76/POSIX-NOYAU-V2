@@ -26,6 +26,7 @@ struct fdt { struct fichier *d[NDESC]; };
 struct vnode *v_racine(void);                                    /* racine d'un systeme en memoire */
 struct vnode *v_cree(struct vnode *rep, const char *nom, int est_rep);
 struct vnode *v_nul(struct vnode *rep, const char *nom);         /* peripherique : avale tout */
+int  v_en_memoire(const struct vnode *v);
 int  v_monte(struct vnode *sur, struct vnode *racine);
 struct vnode *v_resout(struct vnode *racine, const char *chemin);
 int  fd_ouvre(struct fdt *f, struct vnode *v, int mode);

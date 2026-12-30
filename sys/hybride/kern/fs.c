@@ -135,7 +135,7 @@ int fs_ouvre(struct fdt *f, const char *chemin, int o)
     if (d < 0) return -1;
     if (o & O_VIDE && o & O_ECR && !v->rep) {
         if (v->ops == &ffs_ops) { ffs_ecrit(&ffs, v->ino, "", 0); v->taille = 0; }
-        else if (v->ops->cree == 0 && v->prive) v->taille = 0;   /* fichier en memoire */
+        else if (v_en_memoire(v)) v->taille = 0;
     }
     if (o & O_AJOUT) fd_de(f, d)->pos = v->taille;
     return d;

@@ -36,6 +36,7 @@ static int mem_entree(struct vnode *r, int rang, char *nom, int *est_rep, long *
 }
 static const struct vops mem_ops = { mem_lit, mem_ecrit, mem_cherche, mem_cree, mem_supprime, mem_entree, 0, 0 },
                          nul_ops = { nul_lit, nul_ecrit, 0, 0, 0, 0, 0, 0 };
+int v_en_memoire(const struct vnode *v) { return v->ops == &mem_ops; }
 struct vnode *v_racine(void)
 {
     struct vnode *v = calloc(1, sizeof *v);
