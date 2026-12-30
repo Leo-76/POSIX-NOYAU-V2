@@ -11,8 +11,8 @@ static void curseur(u16 p) { ecran_curseur(p); }
 
 /* codes CP437 : \x82 e aigu, \x8a e grave, \x85 a grave, \x90 E aigu */
 static const char *const noms[CHOIX] = {
-    "1. D\x82marrer normalement [Entr\x82" "e]", "2. D\x82marrer avec le clavier QWERTY",
-    "3. Red\x82marrer l'ordinateur", "4. \x90teindre"
+    "1. D\x82marrer normalement [Entr\x82" "e]", "2. D\x82marrage d\x82taill\x82 (messages du noyau)",
+    "3. Journal du noyau sur le port s\x82rie", "4. Red\x82marrer l'ordinateur"
 };
 /* cadre, et un trait sous le titre */
 #define GAUCHE 12
@@ -39,7 +39,6 @@ static void dessine(int sel, int reste, int pause)
     }
     texte(GAUCHE + 2, 14, "Noyau : POSIX-NOYAU x86_64 (1 sur 1)", 0x07);
     texte(GAUCHE + 2, 15, "Options : 1 processeur, syst\x8ame en m\x82moire", 0x07);
-    texte(GAUCHE + 2, 16, sel == 1 ? "Clavier : QWERTY" : "Clavier : AZERTY", 0x07);
     if (pause) texte(5, 20, "En pause. [Espace] pour continuer, [Entr\x82" "e] pour d\x82marrer.", 0x0B);
     else {
         char n[] = "D\x82marrage automatique dans 00 secondes. [Espace] pour mettre en pause";
@@ -72,7 +71,7 @@ static int touche(int serie)
     }
     return RIEN;
 }
-/* rend le rang choisi : 0 AZERTY, 1 QWERTY, 2 redemarrer, 3 eteindre */
+/* rend le rang choisi : 0 normal, 1 detaille, 2 journal sur le port serie, 3 redemarrer */
 int menu_demarrage(void)
 {
     int serie = inb(COM + 5) != 0xFF, sel = 0, reste = 10, pause = 0;

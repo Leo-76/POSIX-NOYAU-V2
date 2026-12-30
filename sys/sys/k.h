@@ -232,6 +232,7 @@ struct tty; struct file;
 void tty_init(void); void tty_recoit(u8); struct tty *tty_de(u32 rdev, int *maitre);
 long tty_lit(u32 rdev, u64, u64, int nonblock); long tty_ecrit(u32 rdev, u64, u64, int nonblock);
 long tty_ioctl(u32 rdev, int, u64); void console_putc(char);
+extern int console_muette;
 /* kern/host.c */
 extern struct vm_compteurs { u64 defauts, lues, donnees, rendues, copies; } vm_compteurs;
 long sys_host_info(u64, u64, u64);

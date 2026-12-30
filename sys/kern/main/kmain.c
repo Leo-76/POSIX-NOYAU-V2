@@ -45,12 +45,10 @@ void kmain(u32 magie, const u32 *mbi)
     ecran_init(magie, mbi);
     tty_init();
     fpu_init();
-    if (menu_demande(magie, mbi))
-        switch (menu_demarrage()) {
-        case 1: clavier_qwerty(); break;
-        case 2: outb(0x64, 0xFE); for (;;) __asm__ volatile("hlt");
-        case 3: outw(0x604, 0x2000); kprintf("Vous pouvez eteindre la machine.\n"); for (;;) __asm__ volatile("hlt");
-        }
+    int choix = 1;                         /* sans menu : les messages du noyau a l'ecran */
+    if (menu_demande(magie, mbi)) choix = menu_demarrage();
+    if (choix == 3) { outb(0x64, 0xFE); for (;;) __asm__ volatile("hlt"); }
+    console_muette = choix != 1;           /* normal et journal : rien a l'ecran pendant le demarrage */
     memoire_init(magie, mbi);
     tables_init(); proc_init();
     heure_boot = horloge_rtc();
@@ -65,6 +63,7 @@ void kmain(u32 magie, const u32 *mbi)
     moi = fil_alloue(p); moi->tid = p->pid;
     static char *argv[] = { "init", NULL }, *envp[] = { "PATH=/bin", "HOME=/", "LOGNAME=root", "TERM=vt100", NULL };
     if (exec_noyau("/bin/init", argv, envp)) panique("impossible de lancer /bin/init");
+    if (choix == 0) console_muette = 0;    /* les messages suivants reviennent a l'ecran */
     moi->etat = F_PRET;
     vm_noyau(); cur = NULL; moi = NULL;
     ordonnanceur();
