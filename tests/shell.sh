@@ -713,7 +713,7 @@ colrm 0 2>/dev/null </dev/null; v colrm-usage $? 1
 echo donnees > /tmp/fs.$$; fsync /tmp/fs.$$; v fsync $? 0
 fsync /tmp/absent 2>/dev/null; v fsync-absent $? 1
 rm -f /tmp/fs.$$
-# defauts trouves en rejouant les cas de contrib/v-17
+# defauts trouves en rejouant les cas de contrib/posix-2017
 v case-dans-subst "$(echo "$(case a in a) echo case-in-sub;; esac)")" case-in-sub
 v subst-doc "$(cat <<FIN
 texte ) entre

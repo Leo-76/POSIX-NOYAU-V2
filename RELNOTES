@@ -74,6 +74,6 @@ Ce qui a change (decembre 2026)
 - rescue/ : /rescue, un seul programme fait des sources de sh, boite et disques
 - targets/ : les reglages amd64 et les cibles run, test et iso sont sortis des Makefile
 - cddl/ : commande dtrace (appels systeme comptes ou suivis par programme), sous la licence du projet
-- contrib/bsd-kernel-design : modeles en espace utilisateur de mecanismes d'un noyau BSD, avec leurs essais
-- contrib/pile-tcpip : pile TCP/IP en espace utilisateur, avec ses essais
-- contrib/bsd43-mecanismes et contrib/apue-3e : ajoutes, avec leurs essais
+- contrib/noyau-freebsd : modeles en espace utilisateur de mecanismes d'un noyau BSD, avec leurs essais
+- contrib/reseau-tcpip : pile TCP/IP en espace utilisateur, avec ses essais
+- contrib/noyau-bsd43 et contrib/unix-avance : ajoutes, avec leurs essais
