@@ -48,7 +48,7 @@ static int echange_evince(u32 reserve)
                 u32 c = 0;
                 while (prise[c]) c++;
                 void *page = ADR(*e);
-                if (ata_ecrit(zone + c * 8, page, 8)) return -1;
+                if (bloc_ecrit(zone + c * 8, page, 8)) return -1;
                 prise[c] = 1; cases_prises++; sorties++;
                 *e = (u64)c << 12 | ECHANGEE | (*e & (W | U));
                 __asm__ volatile("invlpg (%0)" :: "r"(va) : "memory");
@@ -70,7 +70,7 @@ static int echange_retour(u64 *e)
     u64 p = (u64)n * PAGE;
     n_libres--;
     refs[n] = 1;
-    if (ata_lit(zone + (u32)(*e >> 12) * 8, (void *)p, 8)) { page_free((void *)p); return -EIO; }
+    if (bloc_lit(zone + (u32)(*e >> 12) * 8, (void *)p, 8)) { page_free((void *)p); return -EIO; }
     case_libere(*e);
     *e = p | P | ACC | (*e & (W | U));
     retours++;

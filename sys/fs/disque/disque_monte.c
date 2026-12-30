@@ -18,7 +18,7 @@ static int formate(u32 blocs)
     struct super *s = (struct super *)z;
     memcpy(s->magie, "OSPFS01", 8); s->blocs = blocs; s->base = NRAM; s->echange = echange;
     int e = ecrit(0, z);
-    ata_vide_cache();
+    bloc_vide_cache();
     page_free(z);
     if (!e && echange) echange_init(blocs * 8, echange);
     return e;
@@ -26,7 +26,7 @@ static int formate(u32 blocs)
 /* rend la racine du disque, ou NULL (pas de disque, ou contenu etranger laisse intact) */
 struct inode *disque_monte(void)
 {
-    u32 secteurs = ata_init();
+    u32 secteurs = bloc_init();
     if (!secteurs) return NULL;
     u32 blocs = secteurs / 8;
     if (blocs > NB_CARTE * 32768) blocs = NB_CARTE * 32768;
@@ -37,7 +37,11 @@ struct inode *disque_monte(void)
     if (!b0 || !carte[1] || lit(0, b0)) return NULL;
     struct super *s = (struct super *)b0;
     if (memcmp(s->magie, "OSPFS01", 8)) {
-        for (u64 i = 0; i < PAGE; i++) if (b0[i]) { kprintf("[noyau] disque : contenu inconnu, laisse intact\n"); return NULL; }
+        /* vierge : tout le premier Mo est nul (certains systemes de fichiers laissent libre le premier bloc) */
+        for (u32 b = 0; b < 256; b++) {
+            if (b && lit(b, b0)) return NULL;
+            for (u64 i = 0; i < PAGE; i++) if (b0[i]) { kprintf("[noyau] disque : contenu inconnu, laisse intact\n"); return NULL; }
+        }
         if (formate(blocs)) { nblocs = 0; return NULL; }
         kprintf("[noyau] disque vierge formate (%u Mo), monte sur /disque\n", blocs / 256);
         return inode_numero(NRAM + 1);

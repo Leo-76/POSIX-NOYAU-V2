@@ -1,5 +1,28 @@
 # POSIX-NOYAU-V2
 
+## Démarrer
+
+L'image ISO est jointe aux [releases](https://github.com/Leo-76/POSIX-NOYAU-V2/releases). Elle démarre en
+BIOS et en UEFI, dans une machine virtuelle x86_64 (essayée sous QEMU seulement) :
+
+```bash
+qemu-system-x86_64 -m 256 -cdrom posix-noyau.iso
+```
+
+Pour garder des fichiers et avoir un échange sur disque, ajouter un disque **vierge** (IDE ou SATA) d'au moins
+16 Mo : il est formaté au premier démarrage et monté sur `/disque`. Un disque dont le premier Mo n'est pas vide
+est laissé intact.
+
+```bash
+truncate -s 256M disque.img
+qemu-system-x86_64 -m 256 -cdrom posix-noyau.iso -boot d -drive file=disque.img,format=raw,if=ide
+```
+
+Dans le système : `ls /bin` (les commandes), `cat /etc/aide`, `c17 -o tri /usr/share/exemples/tri.c`, `essais`, `etat` (mémoire et échange), `arret`.
+
+Pour construire depuis les sources, sous Linux x86_64 avec gcc : `make CROSS=`, puis `make iso CROSS=`
+(grub-mkrescue et xorriso, ou Docker). `make test CROSS=` lance les essais sous QEMU.
+
 ## Organisation
 
     sys/            noyau : amd64 (démarrage, interruptions), kern, vm, fs, net, netinet, dev, sys (k.h)
@@ -29,6 +52,7 @@
     crypto/         primitives de chiffrement (pédagogiques, non auditées)
     secure/         chiffre, et comment le construire
     packages/       paquet
+    exemples/       programmes C à compiler dans le système avec c17 (installés dans /usr/share/exemples)
     tests/          programmes d'essai et pilotes QEMU
     libexec/        getty, atrun, fingerd, mail.local (installés dans /usr/libexec)
     rescue/         commandes de secours (/rescue), refaites des sources de bin/ et sbin/

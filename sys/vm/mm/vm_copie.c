@@ -12,7 +12,7 @@ int vm_copie(u64 *dst, u64 *src)
             void *p = page_alloc();         /* peut envoyer la page du pere dans l'echange */
             if (!p) return -ENOMEM;
             if (pt[j] & P) memcpy(p, ADR(pt[j]), PAGE);
-            else if (ata_lit(zone + (u32)(pt[j] >> 12) * 8, p, 8)) { page_free(p); return -EIO; }
+            else if (bloc_lit(zone + (u32)(pt[j] >> 12) * 8, p, 8)) { page_free(p); return -EIO; }
             *e = (u64)p | P | (pt[j] & (W | U));
             vm_compteurs.copies++;
         }

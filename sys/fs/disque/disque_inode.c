@@ -14,8 +14,8 @@ static struct inode_disque *table;       /* NB_INODES_BLOCS pages contigues en m
 static u8 table_mem[NB_INODES_BLOCS * PAGE] __attribute__((aligned(PAGE)));
 static u32 *indirects[NDISQUE];
 
-static int lit(u32 b, void *d) { return ata_lit(b * 8, d, 8); }
-static int ecrit(u32 b, const void *s) { return ata_ecrit(b * 8, s, 8); }
+static int lit(u32 b, void *d) { return bloc_lit(b * 8, d, 8); }
+static int ecrit(u32 b, const void *s) { return bloc_ecrit(b * 8, s, 8); }
 static void marque(u32 b, int pris)
 {
     u8 *c = carte[b / 32768];

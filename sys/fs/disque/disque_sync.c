@@ -8,5 +8,5 @@ void disque_sync(void)
         if (ip->pages && S_ISREG(ip->mode)) for (u64 p = 0; p < 512 && p * PAGE < ip->size; p++) if (ip->pages[0] && ((u64 *)ip->pages[0])[p]) disque_ecrit(ip, p, (void *)((u64 *)ip->pages[0])[p]);
         disque_inode(ip);
     }
-    ata_vide_cache();
+    bloc_vide_cache();
 }

@@ -1,0 +1,42 @@
+# Construit le systeme et l'ISO a chaque envoi, puis les essaie sous QEMU (sans KVM).
+name: construction
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  construire-et-essayer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 ovmf ipxe-qemu seabios \
+            grub-common grub-pc-bin grub-efi-amd64-bin xorriso mtools
+      - name: Construire
+        run: |
+          make -j"$(nproc)" CROSS=
+          make iso CROSS=
+      - name: Essais
+        run: |
+          echec=0
+          for t in essais uefi clavier_menu sans_serie disque echange systeme ajouts exemples; do
+            [ -f tests/$t.py ] || continue
+            case $t in essais|echange) options="--iso build/posix-noyau.iso" ;; *) options= ;; esac
+            echo "::group::$t"
+            timeout 1800 python3 tests/$t.py $options || { echo "::error::essai $t en echec"; echec=1; }
+            echo "::endgroup::"
+          done
+          exit $echec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: posix-noyau-iso
+          path: build/posix-noyau.iso
+          retention-days: 7
