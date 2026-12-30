@@ -20,6 +20,7 @@ static u64 cle_de(u64 u, int drapeaux, struct proc **p)
     *p = NULL;
     u32 lu;
     if (copyin(&lu, u, 4)) return 0;    /* la page est presente apres la lecture */
+    vm_epingle(cur->pml4, u);
     return vm_phys(cur->pml4, u, 0);
 }
 

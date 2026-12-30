@@ -7,7 +7,7 @@
     sys/bsd/        code noyau à la manière de BSD (voir son README), écrit ici ; V1 n'est compatible binaire ni
                     avec BSD, ni avec XNU, ni avec Linux
     sys/osfmk/      appels Mach à la manière de XNU
-    hybride/        second noyau (NOYAU-BSD), expérimental, avec son propre Makefile ; voir son README
+    hybride/        ce qui vient du noyau hybride : etat, et l'échange sur disque (voir son README)
     bin/            test, sh, psh (second shell), et boite qui réunit les utilitaires
     sbin/           init, disques, rcorder
     usr.bin/        newgrp, outils de développement, c17, as, ld, vi, réseau, commandes à la manière de la V7, pdp11...,
@@ -34,7 +34,7 @@
     rescue/         commandes de secours (/rescue), refaites des sources de bin/ et sbin/
     cddl/           dtrace, comptage des appels système ; code à nous sous licence MIT, pas sous CDDL
     targets/        cibles de construction : amd64, iso, test
-    contrib/        sans contenu pour le moment (voir son README)
+    contrib/        dépôts annexes du même auteur, avec leur propre construction (voir son README)
 
 Chaque commande et chaque bibliothèque a son dossier et son Makefile (`make -C bin/sh`). Les en-têtes
 communs à plusieurs commandes d'un groupe sont à la racine du groupe.

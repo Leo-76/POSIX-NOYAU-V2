@@ -23,6 +23,7 @@ static long designe(struct ou *o, u64 u, u64 taille, int partage, int genre)
     if (u % taille || !user_ok(u, taille, 1)) return -EFAULT;
     o->genre = genre;
     o->p = partage ? NULL : cur;
+    if (partage) vm_epingle(cur->pml4, u);
     o->cle = partage ? vm_phys(cur->pml4, u, 1) : u;
     return 0;
 }

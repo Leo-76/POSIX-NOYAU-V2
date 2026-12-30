@@ -1,6 +1,10 @@
 void trap(struct cadre *c)
 {
     int user = (c->cs & 3) == 3;
+    if (c->vec == 14 && !(c->err & 1) && cur && cur->pml4) {      /* page partie dans l'echange */
+        u64 cr2; __asm__ volatile("mov %%cr2,%0" : "=r"(cr2));
+        if (vm_echange_faute(cur->pml4, cr2)) return;
+    }
     if (c->vec == 128) syscall(c);
     else if (c->vec >= 32) {
         if (c->vec >= 40) outb(0xA0, 0x20);

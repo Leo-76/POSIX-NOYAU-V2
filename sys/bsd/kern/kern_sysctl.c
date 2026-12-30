@@ -8,12 +8,14 @@ static char nom_domaine[64];          /* domaine NIS : vide tant qu'on ne le pos
 enum { KERN_OSTYPE, KERN_OSRELEASE, KERN_VERSION, KERN_HOSTNAME, KERN_BOOTTIME, KERN_MAXPROC, KERN_OPENFILES,
        HW_MACHINE, HW_NCPU, HW_PAGESIZE, HW_PHYSMEM, HW_MEMSIZE, VM_PAGE_COUNT, VM_PAGE_FREE_COUNT, VFS_NUMVNODES, KERN_DOMAINNAME,
        KERN_ARGMAX, KERN_NGROUPS, KERN_HZ, KERN_MAXFILES, KERN_MAXFILESPERPROC, KERN_MAXTHREADS, VM_LOADAVG,
-       HW_BYTEORDER, HW_MODEL, N };
+       HW_BYTEORDER, HW_MODEL,
+       VM_SWAP_TOTAL, VM_SWAP_FREE, VM_SWAPOUTS, VM_SWAPINS, N };
 static const char *const noms[N] = {
     "kern.ostype", "kern.osrelease", "kern.version", "kern.hostname", "kern.boottime", "kern.maxproc", "kern.openfiles",
     "hw.machine", "hw.ncpu", "hw.pagesize", "hw.physmem", "hw.memsize", "vm.page_count", "vm.page_free_count", "vfs.numvnodes",
     "kern.domainname", "kern.argmax", "kern.ngroups", "kern.hz", "kern.maxfiles", "kern.maxfilesperproc",
-    "kern.maxthreads", "vm.loadavg", "hw.byteorder", "hw.model" };
+    "kern.maxthreads", "vm.loadavg", "hw.byteorder", "hw.model",
+    "vm.swap_pages", "vm.swap_free_pages", "vm.swapouts", "vm.swapins" };
 
 static void texte(struct sysctl_val *v, const char *t) { strlcpy(v->val, t, sizeof v->val); }
 static void nombre(struct sysctl_val *v, u64 n)
@@ -73,6 +75,12 @@ static void lit(int k, struct sysctl_val *v)
     case HW_PHYSMEM: case HW_MEMSIZE: nombre(v, pages_totales() * PAGE); break;
     case VM_PAGE_COUNT: nombre(v, pages_totales()); break;
     case VM_PAGE_FREE_COUNT: nombre(v, pages_libres()); break;
+    case VM_SWAP_TOTAL: case VM_SWAP_FREE: case VM_SWAPOUTS: case VM_SWAPINS: {
+        u64 x[4];
+        echange_etat(&x[0], &x[1], &x[2], &x[3]);
+        nombre(v, x[k - VM_SWAP_TOTAL]);
+        break;
+    }
     case VFS_NUMVNODES: nombre(v, fs_nb_inodes()); break;
     case KERN_ARGMAX: nombre(v, ARG_MAX); break;
     case KERN_NGROUPS: nombre(v, NGROUPS_MAX); break;

@@ -4,7 +4,7 @@
 #define BLOC_INODES (BLOC_CARTE + NB_CARTE)
 #define NB_INODES_BLOCS 4
 #define BLOC_DONNEES (BLOC_INODES + NB_INODES_BLOCS)
-struct super { char magie[8]; u32 blocs, base; };
+struct super { char magie[8]; u32 blocs, base, echange; };   /* echange : blocs apres les fichiers */
 struct inode_disque { u32 mode, uid, gid, nlink, rdev, indirect; u64 size; time_t atime, mtime, ctime; u32 reserve[2]; };
 _Static_assert(sizeof(struct inode_disque) * NDISQUE <= NB_INODES_BLOCS * PAGE, "table des inodes");
 

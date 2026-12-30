@@ -1,0 +1,12 @@
+Ce qui vient du noyau hybride (NOYAU-BSD), fondu dans le systeme : il n'y a
+plus qu'un noyau.
+
+    usr.bin/          etat : memoire, echange sur disque
+    sys/vm/buddy.c    l'allocateur de pages
+    sys/vm/mm/echange.c   l'echange sur disque (horloge sur le bit « reference »)
+
+L'echange n'existe que si le disque a ete formate par ce noyau et fait au
+moins 16 Mo ; le quart du disque lui est reserve, 64 Mo au plus.
+
+Le reste du noyau hybride faisait double emploi (processus, fichiers, reseau,
+minuteries). Il reste dans l'historique de git (commit 2b193b5).

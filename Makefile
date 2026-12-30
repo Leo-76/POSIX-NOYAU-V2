@@ -2,7 +2,7 @@
 TOP = .
 include $(TOP)/share/mk/bsd.own.mk
 
-COMMANDES = bin sbin usr.bin usr.sbin gnu xnu bsd secure packages games libexec rescue cddl tests
+COMMANDES = bin sbin usr.bin usr.sbin gnu xnu bsd hybride secure packages games libexec rescue cddl tests
 
 .DEFAULT_GOAL := all
 all:

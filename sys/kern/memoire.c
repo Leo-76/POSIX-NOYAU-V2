@@ -66,7 +66,7 @@ long sys_mremap(u64 a, u64 ancienne, u64 neuve, int drapeaux)
     if (r->ip || r->shm || r->partage) return -EINVAL;
     if (n == o) return (long)a;
     if (n < o) { long e = sys_munmap(a + n, o - n); return e ? e : (long)a; }
-    if ((n - o) / PAGE >= pages_libres()) return -ENOMEM;
+    if ((n - o) / PAGE >= pages_disponibles()) return -ENOMEM;
     u64 vers = a;
     if (!libre(a + o, a + n)) {
         if (!(drapeaux & MREMAP_MAYMOVE) || !(vers = place(n))) return -ENOMEM;

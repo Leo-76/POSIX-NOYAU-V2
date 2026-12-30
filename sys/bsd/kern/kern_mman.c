@@ -42,7 +42,7 @@ long sys_mmap(u64 u)
     if (vm_taille(cur) + n > cur->lim[6].cur) return -ENOMEM;
     struct region *r = region_libre();
     if (!r) return -ENOMEM;
-    if (!ip && n / PAGE >= pages_libres()) return -ENOMEM;
+    if (!ip && n / PAGE >= pages_disponibles()) return -ENOMEM;
     *r = (struct region){ a, a + n, ip ? (u64)m.decalage : 0, ip ? iget(ip) : NULL, (u8)m.prot, (u8)max, type == MAP_SHARED, 0 };
     for (u64 v = a; v < a + n; v += PAGE) {
         int e = 0;
@@ -100,12 +100,15 @@ long sys_msync(u64 a, u64 long_, u64 f)
     if (f & MS_SYNC) disque_sync();
     return 0;
 }
-/* la memoire n'est jamais echangee : verrouiller revient a verifier la plage */
+/* mlock : les pages presentes ne partiront plus dans l'echange (munlock ne les relache pas) */
 long sys_mlock(u64 a, u64 long_)
 {
     if (!long_) return 0;
     if (a < USER_BASE || a >= USER_TOP || long_ > USER_TOP - a) return -ENOMEM;
-    for (u64 v = a & ~(PAGE - 1); v < a + long_; v += PAGE) if (!vm_phys(cur->pml4, v, 0)) return -ENOMEM;
+    for (u64 v = a & ~(PAGE - 1); v < a + long_; v += PAGE) {
+        if (!vm_phys(cur->pml4, v, 0)) return -ENOMEM;
+        vm_epingle(cur->pml4, v);
+    }
     return 0;
 }
 

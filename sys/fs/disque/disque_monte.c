@@ -2,6 +2,9 @@ static int formate(u32 blocs)
 {
     u8 *z = page_alloc();
     if (!z) return -ENOMEM;
+    u32 echange = blocs >= 4096 ? blocs / 4 : 0;       /* a partir de 16 Mo : le quart, 64 Mo au plus */
+    if (echange > 16384) echange = 16384;
+    blocs -= echange;
     for (u32 b = 0; b < BLOC_DONNEES; b++) if (ecrit(b, z)) return -EIO;
     for (u32 b = 0; b < BLOC_DONNEES; b++) carte[0][b / 8] |= 1 << (b % 8);
     ecrit(BLOC_CARTE, carte[0]);
@@ -13,10 +16,11 @@ static int formate(u32 blocs)
     disque_inode(r);
     if (dir_ajoute(r, ".", r) || dir_ajoute(r, "..", r)) return -EIO;
     struct super *s = (struct super *)z;
-    memcpy(s->magie, "OSPFS01", 8); s->blocs = blocs; s->base = NRAM;
+    memcpy(s->magie, "OSPFS01", 8); s->blocs = blocs; s->base = NRAM; s->echange = echange;
     int e = ecrit(0, z);
     ata_vide_cache();
     page_free(z);
+    if (!e && echange) echange_init(blocs * 8, echange);
     return e;
 }
 /* rend la racine du disque, ou NULL (pas de disque, ou contenu etranger laisse intact) */
@@ -40,6 +44,7 @@ struct inode *disque_monte(void)
     }
     if (s->base != NRAM || s->blocs > blocs) { kprintf("[noyau] disque : format incompatible, laisse intact\n"); return NULL; }
     nblocs = s->blocs;
+    if (s->echange && s->echange <= secteurs / 8 - s->blocs) echange_init(s->blocs * 8, s->echange);
     for (int i = 0; i < NB_CARTE; i++) lit(BLOC_CARTE + i, carte[i]);
     for (int i = 0; i < NB_INODES_BLOCS; i++) lit(BLOC_INODES + i, table_mem + i * PAGE);
     for (int n = 0; n < NDISQUE; n++) {

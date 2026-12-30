@@ -1,13 +1,11 @@
 #!/bin/sh
-# Fabrique build/posix-noyau.iso (GRUB, demarrage BIOS et UEFI) a partir de build/noyau.elf
-# et du noyau hybride (BIOS seulement).
+# Fabrique build/posix-noyau.iso (GRUB, demarrage BIOS et UEFI) a partir de build/noyau.elf.
 # Utilise grub-mkrescue s'il existe, sinon un conteneur Debian jetable.
 set -e
 cd "$(dirname "$0")/.."
 rm -rf build/isodir
 mkdir -p build/isodir/boot/grub
 cp build/noyau.elf build/isodir/boot/
-cp hybride/build/noyau.elf build/isodir/boot/hybride.elf
 cp stand/grub.cfg build/isodir/boot/grub/
 if command -v grub-mkrescue >/dev/null 2>&1; then
     grub-mkrescue -o build/posix-noyau.iso build/isodir

@@ -11,6 +11,7 @@
 #include "mm/pages_totales.c"
 #include "mm/vm_nouveau.c"
 #include "mm/vm_map.c"
+#include "mm/echange.c"
 #include "mm/vm_detruit.c"
 #include "mm/vm_copie.c"
 #include "mm/vm_pose.c"

@@ -7,6 +7,7 @@ static struct fil *cherche(u64 tid)
 static long futex(u64 adr, u64 op, u64 val, u64 udelai)
 {
     if (adr % 4 || !user_ok(adr, 4, 0)) return -EFAULT;
+    vm_epingle(cur->pml4, adr);
     void *canal = (void *)vm_phys(cur->pml4, adr, 0);
     if (op == FUTEX_WAKE) return reveiller_n(canal, val > NFIL ? NFIL : (int)val);
     int relance = (op & FUTEX_RELANCE) && !udelai;

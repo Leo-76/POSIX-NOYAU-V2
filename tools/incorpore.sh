@@ -23,7 +23,7 @@ for f in "$@"; do
     case $f in
     "$top"/etc/*) d=/etc/${f#"$top"/etc/};;
     "$top"/include/*) d=/usr/include/${f#"$top"/include/};;
-    "$top"/share/man/*|"$top"/???/share/man/*) d=/usr/share/man/${f##*/share/man/};;
+    "$top"/share/man/*|"$top"/???/share/man/*|"$top"/hybride/share/man/*) d=/usr/share/man/${f##*/share/man/};;
     "$top"/tests/c17/*) d=/usr/share/c17/${f#"$top"/tests/c17/};;
     "$top"/tests/devt/*) d=/usr/share/devt/${f#"$top"/tests/devt/};;
     *.a|*/f77.o) d=/usr/lib/${f##*/};;

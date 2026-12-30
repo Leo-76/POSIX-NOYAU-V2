@@ -127,6 +127,9 @@ int vm_pose(u64 *, u64 va, u64 phys, int prot, int partage); void vm_retire(u64 
 u64 *vm_nouveau(void); void vm_detruit(u64 *); int vm_map(u64 *, u64 va, int ecriture);
 int vm_copie(u64 *dst, u64 *src); void vm_active(u64 *); void vm_noyau(void);
 u64 vm_phys(u64 *, u64 va, int ecriture);
+/* vm/mm/echange.c */
+void echange_init(u32 lba, u32 pages); void echange_etat(u64 *total, u64 *libres, u64 *parties, u64 *revenues);
+int vm_echange_faute(u64 *, u64 va); void vm_epingle(u64 *, u64 va); u64 pages_disponibles(void);
 int copyin(void *, u64 uva, u64 n); int copyout(u64 uva, const void *, u64 n);
 int user_ok(u64 uva, u64 n, int ecriture); int copyinstr(char *, u64 uva, u64 max);
 
