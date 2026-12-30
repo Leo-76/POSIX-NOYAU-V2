@@ -13,6 +13,7 @@ RESCUE = rescue/rescue
 HORS_BIN = $(foreach p,$(LIBEXEC),/usr/$(p)=$(B)/$(p)) /$(RESCUE)=$(B)/$(RESCUE)
 SOURCES_C17 = $(wildcard $(TOP)/tests/c17/*)
 SOURCES_DEVT = $(wildcard $(TOP)/tests/devt/*)
+SOURCES_EXEMPLES = $(wildcard $(TOP)/exemples/*)
 SOURCES_SHARE = $(B)/share/zoneinfo/zones.tab \
         $(patsubst $(TOP)/share/%,$(B)/share/%,$(wildcard $(TOP)/share/locale/*.loc $(TOP)/share/claviers/*.kbd $(TOP)/share/dict/* $(TOP)/share/misc/* $(TOP)/share/learn/*/*))
 ARCHIVES = $(addprefix $(B)/,libl.a liby.a libcodec.a libjson.a libini.a libreseau.a libson.a libv7.a libutil.a libsbuf.a libmd.a libexecinfo.a libcalendar.a libfetch.a)
@@ -38,8 +39,8 @@ $(B)/k/%.o: %.S | $(B)/k
 $(B)/k/etc.o: $(ETC) $(TOP)/tools/incorpore_etc.sh | $(B)/k
 	sh $(TOP)/tools/incorpore_etc.sh $(ETC) > $(B)/k/etc.S
 	$(CC) -c $(B)/k/etc.S -o $@
-$(B)/k/binaires.o: $(addprefix $(B)/bin/,$(PROGS)) $(addprefix $(B)/,$(LIBEXEC) $(RESCUE)) $(B)/f77.o $(B)/c17.o $(ARCHIVES) $(ENTETES) $(SOURCES_C17) $(SOURCES_DEVT) $(PAGES) $(SOURCES_SHARE) $(SOURCES_ETC) $(TOP)/tools/incorpore.sh | $(B)/k
-	sh $(TOP)/tools/incorpore.sh $(TOP) $(B) "$(PROGS) $(HORS_BIN)" $(ENTETES) $(SOURCES_C17) $(SOURCES_DEVT) $(ARCHIVES) $(PAGES) $(SOURCES_SHARE) $(SOURCES_ETC) $(B)/f77.o $(B)/c17.o > $(B)/k/binaires.S
+$(B)/k/binaires.o: $(addprefix $(B)/bin/,$(PROGS)) $(addprefix $(B)/,$(LIBEXEC) $(RESCUE)) $(B)/f77.o $(B)/c17.o $(ARCHIVES) $(ENTETES) $(SOURCES_C17) $(SOURCES_DEVT) $(SOURCES_EXEMPLES) $(PAGES) $(SOURCES_SHARE) $(SOURCES_ETC) $(TOP)/tools/incorpore.sh | $(B)/k
+	sh $(TOP)/tools/incorpore.sh $(TOP) $(B) "$(PROGS) $(HORS_BIN)" $(ENTETES) $(SOURCES_C17) $(SOURCES_DEVT) $(SOURCES_EXEMPLES) $(ARCHIVES) $(PAGES) $(SOURCES_SHARE) $(SOURCES_ETC) $(B)/f77.o $(B)/c17.o > $(B)/k/binaires.S
 	$(CC) -c $(B)/k/binaires.S -o $@
 
 $(B)/noyau64.elf: $(KOBJ) amd64/linker.ld
