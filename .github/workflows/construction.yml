@@ -27,7 +27,7 @@ jobs:
       - name: Essais
         run: |
           echec=0
-          for t in essais uefi clavier_menu sans_serie disque echange systeme ajouts exemples python; do
+          for t in essais uefi clavier_menu sans_serie disque echange systeme ajouts exemples python shells; do
             [ -f tests/$t.py ] || continue
             case $t in essais|echange) options="--iso build/posix-noyau.iso" ;; *) options= ;; esac
             echo "::group::$t"

@@ -8,7 +8,7 @@ static int sonde(void) { secteurs = ata_init(); return secteurs ? 0 : -ENODEV; }
 static long transfert(struct file *f, u8 *u, u64 n, int ecriture)
 {
     u64 fin = secteurs * 512, fait = 0;
-    if (ecriture && !bloc_sur_sata() && fs_disque_monte()) return -EBUSY;
+    if (ecriture && bloc_sur_ide() && fs_disque_monte()) return -EBUSY;
     if (f->off >= fin) return ecriture && n ? -ENOSPC : 0;
     if (n > fin - f->off) n = fin - f->off;
     while (fait < n) {

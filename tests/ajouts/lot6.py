@@ -68,3 +68,11 @@ if os.path.exists(_firmware) and os.path.exists(_image):   # sous UEFI, le contr
     _vu = "\n".join(lignes(racine, capture(_mon)))
     verifie("UEFI + USB : la frappe s'affiche a l'ecran", "lu=[ok]" in _vu, _vu)
     _usb.arrete()
+
+# plusieurs controleurs USB, comme sur une carte mere : le clavier est sur le second
+_deux = Machine(iso, ["-machine", "pc,i8042=off", "-device", "qemu-xhci,id=a", "-device", "usb-mouse,bus=a.0",
+                      "-device", "qemu-xhci,id=b", "-device", "usb-kbd,bus=b.0"])
+verifie("USB : deux controleurs, la machine demarre", _deux.demarre(60))
+_sortie, _code = _deux.lance("cat /dev/usb")
+verifie("USB : la souris du premier et le clavier du second sont vus", "clavier" in _sortie and "souris" in _sortie, _sortie)
+_deux.arrete()

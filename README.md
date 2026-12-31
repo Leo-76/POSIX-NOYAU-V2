@@ -9,7 +9,7 @@ BIOS et en UEFI, dans une machine virtuelle x86_64 (essayée sous QEMU seulement
 qemu-system-x86_64 -m 256 -cdrom posix-noyau.iso
 ```
 
-Pour garder des fichiers et avoir un échange sur disque, ajouter un disque **vierge** (IDE ou SATA) d'au moins
+Pour garder des fichiers et avoir un échange sur disque, ajouter un disque **vierge** (IDE, SATA ou NVMe) d'au moins
 16 Mo : il est formaté au premier démarrage et monté sur `/disque`. Un disque dont le premier Mo n'est pas vide
 est laissé intact.
 

@@ -33,7 +33,7 @@ def attend(motif, delai):
 
 resultats = []
 try:
-    resultats.append(("demarrage jusqu'au shell", attend(b"OSP:/#", 120)))
+    resultats.append(("demarrage jusqu'au shell", attend(b"OSX:/#", 120)))
     for c in b"echo ue''fi-$((6*7))\r":
         q.stdin.write(bytes([c])); q.stdin.flush(); time.sleep(0.05)
     resultats.append(("commande par la liaison serie", attend(b"uefi-42", 30)))

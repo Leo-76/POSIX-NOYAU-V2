@@ -29,7 +29,7 @@ def essai(nom, envoi, motif, delai=8):
     lit(0.3)
     return ok
 
-lit(20, b"OSP:/# ")
+lit(20, b"OSX:/# ")
 tape(b"cat > /tmp/t.sh <<'FINTEST'\n")
 for ligne in open(os.path.join(racine, "tests/shell.sh"), "rb").read().split(b"\n"):
     tape(ligne + b"\n"); lit(0.15)
@@ -46,10 +46,10 @@ res = [
     essai("Tab complete un fichier", b"cat /etc/pass\t\n", b"root:"),
     essai("Tab complete une commande", b"unam\t\n", b"\nPOSIX"),
     essai("commande sur plusieurs lignes", b"for i in 1 2\ndo echo n$i\ndone\n", b"\nn2"),
-    essai("Ctrl-C abandonne la ligne", b"echo abc\x03", b"OSP:/# "),
+    essai("Ctrl-C abandonne la ligne", b"echo abc\x03", b"OSX:/# "),
     essai("history", b"history\n", b"echo un-$((1+1))"),
     essai("... (marque pour la recherche)", b"echo trouve-$((40+2))\n", b"\ntrouve-42"),
-    essai("... (autre commande)", b"true\n", b"OSP:/# "),
+    essai("... (autre commande)", b"true\n", b"OSX:/# "),
     essai("Ctrl-R retrouve et execute", b"\x12trouve\n", b"\ntrouve-42"),
 ]
 q.kill()

@@ -15,7 +15,7 @@ static void init_env(void)
     if (!get_var("PATH")) set_var("PATH", "/usr/bin:/bin");
     if (!get_var("HOME")) set_var("HOME", "/");
     char b[4096]; if (getcwd(b, sizeof b)) set_var("PWD", b);
-    if (!get_var("PS1")) set_var("PS1", "\\$ ");
+    if (!get_var("PS1")) set_var("PS1", "OSX:\\w\\$ ");
     if (!get_var("PS2")) set_var("PS2", "> ");
     { const char *v = get_var("PSH_V7"); if (v && !strcmp(v, "1")) mode_v7 = 1; }
     set_var("IFS", " \t\n");

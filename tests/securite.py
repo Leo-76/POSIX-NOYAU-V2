@@ -35,7 +35,7 @@ def essai(nom, envoi, motif, delai=30):
     return ok
 
 
-lit(30, b"OSP:/# ")
+lit(30, b"OSX:/# ")
 res = [] if maxi else [
     essai("au demarrage, pas assez d'alea : passwd refuse", b"passwd\n", b"pas encore assez d'alea"),
     essai("... rien n'est change", b"grep -c '^root:\\*' /etc/shadow\n", b"\n1"),
@@ -44,7 +44,7 @@ res = [] if maxi else [
 res += [
     essai("passwd root", b"passwd\n", b"Nouveau mot de passe : "),
     essai("... saisie", b"racine-1\n", b"Encore : "),
-    essai("... enregistre", b"racine-1\n", b"OSP:/# "),
+    essai("... enregistre", b"racine-1\n", b"OSX:/# "),
     essai("l'empreinte est salee et derivee", b"grep -c '^root:\\$p\\$20000\\$' /etc/shadow\n", b"\n1"),
     essai("le mot de passe n'y est pas", b"grep -c racine /etc/shadow\n", b"\n0"),
     essai("su depuis invite demande le mot de passe", b"su 1000\n", b"$ "),
@@ -53,14 +53,14 @@ res += [
     essai("... saisie non affichee", b"su -c 'echo u=$((1+1))' root\n", b"Mot de passe : "),
     essai("... faux : refuse", b"mauvais\n", b"su: refuse"),
     essai("invite ne change pas le mot de passe de root", b"passwd root\n", b"seul root"),
-    essai("retour a root", b"exit\n", b"OSP:/# "),
+    essai("retour a root", b"exit\n", b"OSX:/# "),
     essai("passwd invite par root", b"passwd invite\n", b"Nouveau mot de passe : "),
     essai("... saisie", b"invite-22\n", b"Encore : "),
-    essai("... enregistre", b"invite-22\n", b"OSP:/# "),
+    essai("... enregistre", b"invite-22\n", b"OSX:/# "),
     essai("login invite", b"login invite\n", b"Mot de passe : "),
     essai("... session", b"invite-22\n", b"$ "),
     essai("... sous son identite", b"echo $LOGNAME-$(id -u)-$(pwd)\n", b"\ninvite-1000-/home/invite"),
-    essai("... fin", b"exit\n", b"OSP:/# "),
+    essai("... fin", b"exit\n", b"OSX:/# "),
     essai("chiffre -c", b"echo tres-secret > /tmp/s; echo phrase > /tmp/p; chiffre -c -p /tmp/p /tmp/s /tmp/c; echo r-$?\n", b"\nr-0"),
     essai("... le clair n'y est pas", b"grep -c tres-secret /tmp/c\n", b"\n0"),
     essai("chiffre -d rend le clair", b"chiffre -d -p /tmp/p /tmp/c /tmp/d; cat /tmp/d\n", b"\ntres-secret"),

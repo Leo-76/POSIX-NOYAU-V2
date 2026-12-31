@@ -195,7 +195,8 @@ time_t maintenant(void);
 /* ata.c, disque.c */
 u32 ata_init(void); int ata_lit(u32 lba, void *, int n); int ata_ecrit(u32 lba, const void *, int n); void ata_vide_cache(void);
 u32 sata_secteurs(void); int sata_lit(u32 lba, void *, int n); int sata_ecrit(u32 lba, const void *, int n); void sata_vide(void);
-u32 bloc_init(void); int bloc_lit(u32 lba, void *, int n); int bloc_ecrit(u32 lba, const void *, int n); void bloc_vide_cache(void); int bloc_sur_sata(void);
+u32 bloc_init(void); int bloc_lit(u32 lba, void *, int n); int bloc_ecrit(u32 lba, const void *, int n); void bloc_vide_cache(void); int bloc_sur_sata(void); int bloc_sur_nvme(void); int bloc_sur_ide(void);
+u32 nvme_secteurs(void); int nvme_lit(u32 lba, void *, int n); int nvme_ecrit(u32 lba, const void *, int n); void nvme_vide(void);
 struct inode *disque_monte(void); void disque_sync(void); void disque_inode(struct inode *);
 int disque_present(struct inode *, u64 page); int disque_lit(struct inode *, u64 page, void *); int disque_ecrit(struct inode *, u64 page, const void *);
 void disque_tronque(struct inode *, u64);

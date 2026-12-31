@@ -16,7 +16,7 @@ struct pilote {
     int positionnable;                                    /* lseek permis */
 };
 extern const struct pilote pilote_pci, pilote_clavier, pilote_sata, pilote_reseau, pilote_son, pilote_usb, pilote_souris, pilote_disque,
-    pilote_serie, pilote_lp;
+    pilote_serie, pilote_lp, pilote_nvme;
 
 void usb_minuteur(void);                    /* a chaque tic d'horloge */
 void clavier_code(u8);                      /* un code de clavier PS/2 (dev/tty) */

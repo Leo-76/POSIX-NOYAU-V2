@@ -4,11 +4,13 @@
 #include "pilote.h"
 
 #define NANNEAU 16              /* descripteurs par anneau, dont le lien de retour */
-#define NAPPAREILS 4
+#define NAPPAREILS 8
+#define NCONTROLEURS 4
 
 struct trb { u32 p0, p1, statut, commande; };
 struct anneau { struct trb *t; u32 i, cycle; };
 struct appareil {
+    struct controleur *c;
     int slot, port, vitesse, type;          /* type : 1 clavier, 2 souris */
     u16 vendeur, produit;
     int dci;                                /* rang du point d'entree par interruption */
@@ -17,12 +19,17 @@ struct appareil {
     u16 taille;
 };
 
-static volatile u8 *cap, *op, *run;
-static volatile u32 *cloches;
-static struct anneau commandes;
-static struct trb *evenements;
-static u32 ev_i, ev_cycle = 1, contexte = 32, ports;
-static u64 *dcbaa;
+/* un par controleur xHCI : les cartes meres en ont souvent plusieurs */
+struct controleur {
+    volatile u8 *cap, *op, *run;
+    volatile u32 *cloches;
+    struct anneau commandes;
+    struct trb *evenements;
+    u32 ev_i, ev_cycle, contexte, ports;
+    u64 *dcbaa;
+};
+static struct controleur controleurs[NCONTROLEURS], *x;      /* x : celui qu'on fait travailler */
+static int ncontroleurs;
 static u8 *entree_ctx;
 static struct appareil appareils[NAPPAREILS];
 static int nb;
@@ -63,12 +70,12 @@ static void pousse(struct anneau *a, u64 p, u32 statut, u32 commande)
 }
 static int evenement(struct trb *e)
 {
-    volatile struct trb *t = &evenements[ev_i];
-    if ((t->commande & 1) != ev_cycle) return 0;
+    volatile struct trb *t = &x->evenements[x->ev_i];
+    if ((t->commande & 1) != x->ev_cycle) return 0;
     barriere();
     e->p0 = t->p0; e->p1 = t->p1; e->statut = t->statut; e->commande = t->commande;
-    if (++ev_i == PAGE / sizeof(struct trb)) ev_i = 0, ev_cycle ^= 1;
-    w64(run, 0x38, (u64)&evenements[ev_i] | 8);
+    if (++x->ev_i == PAGE / sizeof(struct trb)) x->ev_i = 0, x->ev_cycle ^= 1;
+    w64(x->run, 0x38, (u64)&x->evenements[x->ev_i] | 8);
     return 1;
 }
 /* attend l'evenement d'un type (33 : commande finie, 32 : transfert) ; rend son code, ou -1 */
@@ -83,9 +90,9 @@ static int attend_evenement(u32 type, struct trb *e)
 static int commande(u64 p, u32 cmd, int *slot)
 {
     struct trb e;
-    pousse(&commandes, p, 0, cmd);
+    pousse(&x->commandes, p, 0, cmd);
     barriere();
-    cloches[0] = 0;
+    x->cloches[0] = 0;
     int code = attend_evenement(33, &e);
     if (slot) *slot = e.commande >> 24;
     return code == 1 ? 0 : -1;
@@ -99,7 +106,7 @@ static int controle(struct appareil *d, u8 type, u8 requete, u16 valeur, u16 ind
     pousse(&d->ep0, demande, 8, 2u << 10 | 1u << 6 | (longueur ? (lecture ? 3u : 2u) : 0) << 16);
     if (longueur) pousse(&d->ep0, (u64)d->tampon, longueur, 3u << 10 | (lecture ? 1u << 16 : 0));
     pousse(&d->ep0, 0, 0, 4u << 10 | 1u << 5 | (longueur && lecture ? 0 : 1u << 16));
-    cloches[d->slot] = 1;
+    x->cloches[d->slot] = 1;
     struct trb e;
     for (;;) {
         int code = attend_evenement(32, &e);
@@ -109,7 +116,7 @@ static int controle(struct appareil *d, u8 type, u8 requete, u16 valeur, u16 ind
 }
 
 /* contexte d'entree : rang 0 controle, 1 emplacement, 1 + dci point d'entree */
-static u32 *ctx(u8 *base, int rang) { return (u32 *)(base + rang * contexte); }
+static u32 *ctx(u8 *base, int rang) { return (u32 *)(base + rang * x->contexte); }
 static void point_ctx(u32 *c, u32 type, u32 paquet, u32 intervalle, const struct anneau *a)
 {
     c[0] = intervalle << 16;
@@ -124,7 +131,7 @@ static int prepare(struct appareil *d)
     d->tampon = page_alloc(); d->rapport = page_alloc();
     if (!sortie || !d->tampon || !d->rapport || anneau_neuf(&d->ep0) || anneau_neuf(&d->entree)) return -1;
     if (commande(0, 9u << 10, &d->slot) || d->slot < 1 || d->slot > NAPPAREILS * 2) return -1;
-    dcbaa[d->slot] = (u64)sortie;
+    x->dcbaa[d->slot] = (u64)sortie;
 
     u32 paquet = d->vitesse >= 4 ? 512 : d->vitesse == 3 ? 64 : 8;
     memset(entree_ctx, 0, PAGE);
@@ -180,8 +187,9 @@ static int prepare(struct appareil *d)
 
 static void demande_rapport(struct appareil *d)
 {
+    x = d->c;
     pousse(&d->entree, (u64)d->rapport, d->taille, 1u << 10 | 1u << 5);
-    cloches[d->slot] = d->dci;
+    x->cloches[d->slot] = d->dci;
 }
 
 /* ---------- clavier : usages HID vers les codes du clavier PS/2 ---------- */
@@ -252,16 +260,19 @@ void usb_minuteur(void)
 {
     struct trb e;
     if (!nb) return;
-    while (evenement(&e)) {
-        if ((e.commande >> 10 & 63) != 32) continue;
-        for (int i = 0; i < nb; i++) {
-            struct appareil *d = &appareils[i];
-            if (d->slot != (int)(e.commande >> 24) || d->dci != (int)(e.commande >> 16 & 31)) continue;
-            u32 code = e.statut >> 24, recu = d->taille - (e.statut & 0xFFFFFF);
-            if (code != 1 && code != 13) break;           /* erreur ou debranche : on n'insiste pas */
-            if (d->type == 1 && recu >= 8) clavier_rapport(d->rapport);
-            else if (d->type == 2) souris_rapport(d->rapport, recu);
-            demande_rapport(d);
+    for (int k = 0; k < ncontroleurs; k++) {
+        x = &controleurs[k];
+        while (evenement(&e)) {
+            if ((e.commande >> 10 & 63) != 32) continue;
+            for (int i = 0; i < nb; i++) {
+                struct appareil *d = &appareils[i];
+                if (d->c != x || d->slot != (int)(e.commande >> 24) || d->dci != (int)(e.commande >> 16 & 31)) continue;
+                u32 code = e.statut >> 24, recu = d->taille - (e.statut & 0xFFFFFF);
+                if (code != 1 && code != 13) break;       /* erreur ou debranche : on n'insiste pas */
+                if (d->type == 1 && recu >= 8) clavier_rapport(d->rapport);
+                else if (d->type == 2) souris_rapport(d->rapport, recu);
+                demande_rapport(d);
+            }
         }
     }
     if (repetee && tics >= prochaine) {
@@ -271,17 +282,18 @@ void usb_minuteur(void)
 }
 
 /* ---------- mise en route ---------- */
-static int choix(const struct pci *p) { return p->classe == 0x0C0330; }
+static int a_passer;                    /* controleurs deja pris */
+static int choix(const struct pci *p) { return p->classe == 0x0C0330 && !a_passer--; }
 
 /* le micrologiciel garde le controleur (clavier USB vu comme PS/2) tant qu'on ne le reclame pas */
 static void reprend_au_micrologiciel(u32 hcc)
 {
     for (u32 o = (hcc >> 16) * 4, i = 0; o && i < 64; i++) {
-        u32 v = r32(cap, o);
+        u32 v = r32(x->cap, o);
         if ((v & 0xFF) == 1) {
-            w32(cap, o, v | 1u << 24);
-            attend_bits(cap, o, 1u << 16, 0);
-            w32(cap, o + 4, r32(cap, o + 4) & ~0x1FFFu);  /* plus d'interruption pour lui */
+            w32(x->cap, o, v | 1u << 24);
+            attend_bits(x->cap, o, 1u << 16, 0);
+            w32(x->cap, o + 4, r32(x->cap, o + 4) & ~0x1FFFu);  /* plus d'interruption pour lui */
         }
         o = v >> 8 & 0xFF ? o + (v >> 8 & 0xFF) * 4 : 0;
     }
@@ -289,68 +301,70 @@ static void reprend_au_micrologiciel(u32 hcc)
 
 static void port(int n)
 {
-    u32 reg = 0x400 + 0x10 * (n - 1), v = r32(op, reg);
+    u32 reg = 0x400 + 0x10 * (n - 1), v = r32(x->op, reg);
     if (!(v & 1) || nb == NAPPAREILS) return;
     if (!(v & 2)) {                                       /* USB 2 : il faut remettre le port a zero */
-        w32(op, reg, (v & 0x0E00C3E0) | 1u << 4);
-        if (attend_bits(op, reg, 1u << 21, 1u << 21)) return;
-        w32(op, reg, (r32(op, reg) & 0x0E00C3E0) | 1u << 21);
+        w32(x->op, reg, (v & 0x0E00C3E0) | 1u << 4);
+        if (attend_bits(x->op, reg, 1u << 21, 1u << 21)) return;
+        w32(x->op, reg, (r32(x->op, reg) & 0x0E00C3E0) | 1u << 21);
         attente(10000);
-        v = r32(op, reg);
+        v = r32(x->op, reg);
         if (!(v & 2)) return;
     }
     struct appareil *d = &appareils[nb];
     memset(d, 0, sizeof *d);
-    d->port = n; d->vitesse = v >> 10 & 15;
+    d->c = x; d->port = n; d->vitesse = v >> 10 & 15;
     if (!prepare(d)) nb++;
 }
 
-static int demarre(void)
+static int demarre(const struct pci *pp)
 {
-    struct pci p;
-    if (pci_trouve(choix, &p)) return -ENODEV;
+    struct pci p = *pp;
     pci_active(&p);
     u64 base = pci_lit(&p, 0x10) & ~0xFu;
     if ((pci_lit(&p, 0x10) & 6) == 4) base |= (u64)pci_lit(&p, 0x14) << 32;
-    cap = mmio(base, 0x10000);
-    if (!cap) return -ENODEV;
-    op = cap + (r32(cap, 0) & 0xFF);
-    run = cap + (r32(cap, 0x18) & ~0x1Fu);
-    cloches = (volatile u32 *)(cap + (r32(cap, 0x14) & ~3u));
-    u32 hcs1 = r32(cap, 4), hcs2 = r32(cap, 8), hcc = r32(cap, 0x10);
-    contexte = hcc & 4 ? 64 : 32;
-    ports = hcs1 >> 24;
+    x->cap = mmio(base, 0x10000);
+    if (!x->cap) return -ENODEV;
+    x->op = x->cap + (r32(x->cap, 0) & 0xFF);
+    x->run = x->cap + (r32(x->cap, 0x18) & ~0x1Fu);
+    x->cloches = (volatile u32 *)(x->cap + (r32(x->cap, 0x14) & ~3u));
+    u32 hcs1 = r32(x->cap, 4), hcs2 = r32(x->cap, 8), hcc = r32(x->cap, 0x10);
+    x->contexte = hcc & 4 ? 64 : 32;
+    x->ports = hcs1 >> 24;
+    x->ev_cycle = 1;
     reprend_au_micrologiciel(hcc);
 
-    w32(op, 0, r32(op, 0) & ~1u);                         /* arret */
-    if (attend_bits(op, 4, 1, 1)) return -ENODEV;
-    w32(op, 0, 2);                                        /* remise a zero */
-    if (attend_bits(op, 0, 2, 0) || attend_bits(op, 4, 1u << 11, 0)) return -ENODEV;
+    w32(x->op, 0, r32(x->op, 0) & ~1u);                         /* arret */
+    if (attend_bits(x->op, 4, 1, 1)) return -ENODEV;
+    w32(x->op, 0, 2);                                        /* remise a zero */
+    if (attend_bits(x->op, 0, 2, 0) || attend_bits(x->op, 4, 1u << 11, 0)) return -ENODEV;
 
-    dcbaa = page_alloc(); entree_ctx = page_alloc(); evenements = page_alloc();
+    x->dcbaa = page_alloc(); x->evenements = page_alloc();
+    if (!entree_ctx) entree_ctx = page_alloc();
     u64 *table = page_alloc();
-    if (!dcbaa || !entree_ctx || !evenements || !table || anneau_neuf(&commandes)) return -ENOMEM;
-    w32(op, 0x38, NAPPAREILS * 2);                        /* emplacements utilises */
+    if (!x->dcbaa || !entree_ctx || !x->evenements || !table || anneau_neuf(&x->commandes)) return -ENOMEM;
+    w32(x->op, 0x38, NAPPAREILS * 2);                        /* emplacements utilises */
     u32 brouillons = (hcs2 >> 27 & 31) | (hcs2 >> 21 & 31) << 5;
     if (brouillons) {                                     /* pages de travail reclamees par la puce */
         u64 *liste = page_alloc();
         if (!liste || brouillons > PAGE / 8) return -ENOMEM;
         for (u32 i = 0; i < brouillons; i++) if (!(liste[i] = (u64)page_alloc())) return -ENOMEM;
-        dcbaa[0] = (u64)liste;
+        x->dcbaa[0] = (u64)liste;
     }
-    w64(op, 0x30, (u64)dcbaa);
-    w64(op, 0x18, (u64)commandes.t | 1);
-    table[0] = (u64)evenements;
+    w64(x->op, 0x30, (u64)x->dcbaa);
+    w64(x->op, 0x18, (u64)x->commandes.t | 1);
+    table[0] = (u64)x->evenements;
     table[1] = PAGE / sizeof(struct trb);
-    w32(run, 0x28, 1);
-    w64(run, 0x38, (u64)evenements);
-    w64(run, 0x30, (u64)table);
-    w32(op, 0, 1);
-    if (attend_bits(op, 4, 1, 0)) return -ENODEV;
+    w32(x->run, 0x28, 1);
+    w64(x->run, 0x38, (u64)x->evenements);
+    w64(x->run, 0x30, (u64)table);
+    w32(x->op, 0, 1);
+    if (attend_bits(x->op, 4, 1, 0)) return -ENODEV;
     attente(100000);                                      /* le temps que les ports voient les appareils */
 
-    for (u32 i = 1; i <= ports; i++) port(i);
-    for (int i = 0; i < nb; i++) demande_rapport(&appareils[i]);
+    int premier = nb;
+    for (u32 i = 1; i <= x->ports; i++) port(i);
+    for (int i = premier; i < nb; i++) demande_rapport(&appareils[i]);
     return 0;
 }
 
@@ -363,7 +377,14 @@ static void hexa(u32 v) { for (int i = 3; i >= 0; i--) { char c[2] = { "01234567
 
 static int sonde(void)
 {
-    if (demarre()) return -ENODEV;
+    for (int rang = 0; ncontroleurs < NCONTROLEURS; rang++) {
+        struct pci p;
+        a_passer = rang;
+        if (pci_trouve(choix, &p)) break;
+        x = &controleurs[ncontroleurs];
+        if (!demarre(&p)) ncontroleurs++;       /* un controleur en panne n'arrete pas les autres */
+    }
+    if (!ncontroleurs) return -ENODEV;
     for (int i = 0; i < nb; i++) {
         texte("port "); char n[3] = { '0' + appareils[i].port / 10, '0' + appareils[i].port % 10, 0 }; texte(n);
         texte(" "); hexa(appareils[i].vendeur); texte(":"); hexa(appareils[i].produit);

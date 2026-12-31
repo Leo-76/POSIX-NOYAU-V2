@@ -37,7 +37,7 @@ def essai_apres(commande, nom, envoi, motif):
     return essai(nom, envoi, motif)
 
 
-lit(20, b"OSP:/# ")
+lit(20, b"OSX:/# ")
 res = [
     essai("(une commande a retrouver)", b"echo un-$((1+1))\n", b"\nun-2"),
     essai("fc -s relance la derniere commande", b"fc -s\n", b"\nun-2"),
@@ -51,7 +51,7 @@ res = [
     essai("cron execute a la minute suivante", b"sleep 65; cat /tmp/k\n", b"\ncron-root", 90),
     essai("... sous l'identite de l'utilisateur", b"head -n 1 /tmp/u\n", b"\n1000"),
     essai("crontab -e", b"EDITOR=ed; export EDITOR; crontab -e\n", b"\n"),
-    essai("... enregistre", b"$a\n5 4 * * * true\n.\nw\nq\n", b"OSP:/# "),
+    essai("... enregistre", b"$a\n5 4 * * * true\n.\nw\nq\n", b"OSX:/# "),
     essai("... relu", b"crontab -l | tail -n 1\n", b"\n5 4 * * * true"),
     essai("stty erase # et kill @", b"stty erase '#' kill '@'\n", b"# "),
     essai("# efface au prompt", b"echo abx#c-$((1+1))\n", b"\nabc-2"),

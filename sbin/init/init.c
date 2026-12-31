@@ -73,6 +73,8 @@ static pid_t lance_shell(void)
     sigprocmask(SIG_SETMASK, &masque_normal, NULL);
     setsid(); tcsetpgrp(0, getpgrp());
     note(USER_PROCESS, getpid(), "console", "root");     /* la session de la console, pour who et users */
+    const char *sh = getenv("SHELL");                    /* l'entree "shell psh" du menu */
+    if (sh) execl(sh, strrchr(sh, '/') + 1, (char *)0);
     execlp("sh", "sh", (char *)0);
     perror("init: sh"); _exit(127);
 }

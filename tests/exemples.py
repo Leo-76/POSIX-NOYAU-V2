@@ -44,7 +44,7 @@ def lance(commande, delai=120):
     n = len(j)
     # la marque est calculee par le shell : l'echo de la ligne tapee ne la contient pas
     q.stdin.write((commande + "; echo fin$((0))=$?\n").encode()); q.stdin.flush()
-    if not jusqu_a(b"OSP:/tmp# ", n + len(commande), delai):
+    if not jusqu_a(b"OSX:/tmp# ", n + len(commande), delai):
         return j[n:].decode(errors="replace"), None
     s = j[n:].decode(errors="replace").replace("\r", "")
     s = s.split("\n", 1)[-1]                    # sans la ligne tapee
@@ -63,11 +63,11 @@ def verifie(nom, ok, detail=""):
 
 
 try:
-    demarre = jusqu_a(b"OSP:/# ", 0, 60)
+    demarre = jusqu_a(b"OSX:/# ", 0, 60)
     verifie("le systeme demarre", demarre, j.decode(errors="replace")[-2000:])
     if demarre:
         q.stdin.write(b"cd /tmp\n"); q.stdin.flush()
-        jusqu_a(b"OSP:/tmp# ", 0, 30)
+        jusqu_a(b"OSX:/tmp# ", 0, 30)
         for nom, liens, args, attendu, code in EXEMPLES:
             s, r = lance(f"c17 -o {nom} /usr/share/exemples/{nom}.c {liens}".rstrip(), 300)
             verifie("compile " + nom, r == 0 and s == "", f"  code {r} : {s!r}")
