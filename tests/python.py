@@ -44,8 +44,10 @@ def verifie(nom, sortie, attendu):
 
 def commande(nom, ligne, attendu):
     # la marque est calculee par le shell : l'echo de la ligne tapee ne la contient pas
-    s = tape(ligne + "; echo fin$((0))=$?\n", "fin0=")
-    attend(b"# ", len(j) - 3, 10)
+    n = len(j)
+    tape(ligne + "; echo fin$((0))=$?\n", "fin0=")
+    attend(b"# ", j.find(b"fin0=", n), 10)    # le code de retour, puis l'invite
+    s = j[n:].decode(errors="replace").replace("\r", "")
     verifie(nom, s.split("\n", 1)[-1], attendu)
 
 
