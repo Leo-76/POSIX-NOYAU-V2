@@ -23,16 +23,16 @@ ETC = $(addprefix $(TOP)/etc/,passwd group hosts networks protocols services mot
 # l'ordre des objets est celui de l'edition des liens
 KOBJ = $(addprefix $(B)/k/,boot.o trap.o main.o lib.o mm.o proc.o signal.o fs.o file.o tty.o ecran.o exec.o syscall.o verrou.o menu.o temps.o mmap.o trace.o entropie.o sha256.o fil.o sock.o ata.o disque.o etc.o binaires.o pilotes.o pci.o clavier.o sata.o nvme.o reseau.o rtl8168.o son.o usb.o disque_brut.o compta.o debogue.o serie.o subr_msgbuf.o kern_sysctl.o host.o kern_event.o mach_factor.o gsync.o pc_sample.o processor.o zalloc_info.o kern_environment.o kern_uuid.o attente.o evenements.o memoire.o fichiers.o processus.o reseau_linux.o systeme.o xattr.o aiguillage.o buddy.o pidfd.o splice.o affinite.o kern_fork.o kern_descrip.o kern_prot.o kern_procctl.o kern_ktrace.o kern_umtx.o kern_proc.o ipc_port.o mach_msg.o clock.o sync_sema.o task.o vm_region.o ipc_info.o kern_mib.o lp.o sysv_ipc.o sysv_msg.o sysv_sem.o sysv_shm.o vfs_lookup.o vfs_syscalls.o sys_generic.o sys_pipe.o sys_sched.o kern_sig.o kern_time.o kern_exit.o kern_exec.o kern_mman.o kern_resource.o kern_xxx.o proc_info.o randomdev.o)
 
-vpath %.c kern vm fs net dev bsd/kern bsd/vfs bsd/dev/random osfmk/kern osfmk/ipc osfmk/vm
+vpath %.c kern libkern compat/linux vm fs net dev bsd/kern bsd/vfs bsd/dev/random osfmk/kern osfmk/ipc osfmk/vm
 vpath %.S amd64
 
 .DEFAULT_GOAL := all
 all: $(B)/noyau.elf
 
-$(B)/k/%.o: %.c sys/k.h $(TOP)/include/abi.h $(TOP)/include/sys/event.h $(TOP)/include/mach/mach_host.h $(TOP)/include/mach/message.h $(TOP)/include/mach/gsync.h $(TOP)/include/mach/pc_sample.h $(TOP)/include/gnu_linux.h kern/linux.h $(TOP)/include/sys/unistd.h $(TOP)/include/sys/procctl.h $(TOP)/include/sys/ktrace.h $(TOP)/include/sys/umtx.h $(TOP)/include/sys/user.h $(wildcard $(TOP)/include/mach/*.h) osfmk/ipc/ipc_port.h $(wildcard osfmk/*/*.c) dev/claviers.h dev/pilote.h $(TOP)/include/reseau_dev.h $(wildcard */*/*.c */*/*.h netinet/*) | $(B)/k
+$(B)/k/%.o: %.c sys/k.h $(TOP)/include/abi.h $(TOP)/include/sys/event.h $(TOP)/include/mach/mach_host.h $(TOP)/include/mach/message.h $(TOP)/include/mach/gsync.h $(TOP)/include/mach/pc_sample.h $(TOP)/include/gnu_linux.h compat/linux/linux.h $(wildcard libkern/*.c) $(TOP)/include/sys/unistd.h $(TOP)/include/sys/procctl.h $(TOP)/include/sys/ktrace.h $(TOP)/include/sys/umtx.h $(TOP)/include/sys/user.h $(wildcard $(TOP)/include/mach/*.h) osfmk/ipc/ipc_port.h $(wildcard osfmk/*/*.c) dev/claviers.h dev/pilote.h $(TOP)/include/reseau_dev.h $(wildcard */*/*.c */*/*.h netinet/*) | $(B)/k
 	$(CC) $(KFLAGS) -c $< -o $@
-# SHA-256 de crypto/, compile comme le noyau
-$(B)/k/sha256.o: $(TOP)/crypto/libcrypto/sha256.c $(TOP)/include/crypto.h | $(B)/k
+# SHA-256 de sys/crypto (aussi celui de libcrypto et libmd), compile comme le noyau
+$(B)/k/sha256.o: crypto/sha256.c $(TOP)/include/crypto.h | $(B)/k
 	$(CC) $(KFLAGS) -I$(TOP)/include -c $< -o $@
 $(B)/k/%.o: %.S | $(B)/k
 	$(CC) -c $< -o $@

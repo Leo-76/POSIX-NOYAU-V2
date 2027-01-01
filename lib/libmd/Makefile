@@ -4,4 +4,4 @@ TOP = ../..
 OBJDIR = $(TOP)/build/u/md
 include $(TOP)/share/mk/bsd.lib.mk
 # SHA-256 et SHA-512 sont ceux de crypto/
-vpath sha%.c $(TOP)/crypto/libcrypto
+vpath sha%.c $(TOP)/crypto/libcrypto $(TOP)/sys/crypto

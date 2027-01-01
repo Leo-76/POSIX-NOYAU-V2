@@ -18,7 +18,7 @@ processus courant seulement. pc_sample.c releve, a chaque tic passe en mode
 programme, l'adresse executee (<mach/pc_sample.h>) : 4 processus releves a la
 fois, les 512 derniers releves de chacun ; il n'y a pas de releve par fil.
 
-sys/gnu/linux : appels nommes comme ceux de Linux
+sys/compat/linux : appels nommes comme ceux de Linux
 --------------------------------------------------
 Ce ne sont pas les appels de Linux : ni les numeros (ici a partir de 560) ni
 toutes les structures ne sont les siens, et aucun programme Linux ne tourne.

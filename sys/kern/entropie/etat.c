@@ -1,4 +1,4 @@
-/* crypto/libcrypto/sha256.c est lie au noyau ; la structure est celle d'include/crypto.h */
+/* sys/crypto/sha256.c est lie au noyau ; la structure est celle d'include/crypto.h */
 #include "../../include/crypto.h"
 #define SEUIL 64                /* evenements d'entree exiges avant de servir */
 #define DISQUE_MAX 16           /* le disque, qu'un programme peut solliciter, compte peu */

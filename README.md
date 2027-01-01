@@ -25,8 +25,9 @@ Pour construire depuis les sources, sous Linux x86_64 avec gcc : `make CROSS=`, 
 
 ## Organisation
 
-    sys/            noyau : amd64 (démarrage, interruptions), kern, vm, fs, net, netinet, dev, sys (k.h)
-    sys/kern/       aussi les appels à la manière de Linux (README.linux)
+    sys/            noyau : amd64 (démarrage, interruptions), kern, vm, fs, net, netinet, dev, bsd, osfmk,
+                    libkern, crypto, compat/linux, sys (k.h) ; noms repris du sys/ de FreeBSD
+    sys/compat/     les appels à la manière de Linux (compat/README)
     sys/bsd/        code noyau à la manière de BSD (voir son README), écrit ici ; V1 n'est compatible binaire ni
                     avec BSD, ni avec XNU, ni avec Linux
     sys/osfmk/      appels Mach à la manière de XNU
