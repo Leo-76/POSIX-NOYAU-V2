@@ -25,6 +25,10 @@ void clavier_code(u8);                      /* un code de clavier PS/2 (dev/tty)
 void reseau_releve(void);
 int reseau_envoie(const u8 *, u32);
 void reseau_mac(u8 *);
+/* dev/rtl8168.c : l'autre carte possible */
+int rtl8168_sonde(u8 *mac);
+u32 rtl8168_recoit(u8 *trame);
+int rtl8168_envoie(const u8 *, u32);
 void net_recoit(const u8 *, u32);
 long net_ioctl(int, u64);
 void net_minuteur(void);                    /* a chaque tic d'horloge */

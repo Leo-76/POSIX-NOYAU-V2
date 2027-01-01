@@ -124,7 +124,8 @@ Essayé aussi dans Parallels (Intel, BIOS, sans port série) : démarrage et 59/
 
 ## Matériel
 
-- Pilotes PCI, clavier chargeable, disque SATA (AHCI), carte réseau e1000, son AC97.
+- Pilotes PCI, clavier chargeable, disque SATA (AHCI), son AC97, cartes réseau e1000 et Realtek
+  RTL8111/8168 (celle-ci sans essai automatique : QEMU ne l'émule pas).
 - Clavier et souris USB (xHCI), démarrage UEFI avec affichage graphique.
 
 ## Commandes à la manière de la V7

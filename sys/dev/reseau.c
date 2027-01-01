@@ -1,4 +1,4 @@
-/* Carte reseau Intel 82540EM (e1000) : /dev/reseau echange des trames Ethernet entieres.
+/* Carte reseau Intel 82540EM (e1000), ou a defaut RTL8168 (dev/rtl8168.c) : /dev/reseau echange des trames Ethernet entieres.
    read rend une trame, ou 0 s'il n'y en a pas ; write en envoie une. ioctl RESEAU_MAC : l'adresse. */
 #include "pilote.h"
 #include "reseau_dev.h"
@@ -15,6 +15,7 @@ static u8 tampons_rx[NRX][TAMPON], tampons_tx[NTX][TAMPON];
 static volatile u8 *reg;
 static u32 prochain_rx, prochain_tx;
 static u8 mac[6];
+static int rtl;                  /* la carte est une RTL8168 */
 
 static u32 r(int o) { return *(volatile u32 *)(reg + o); }
 static void w(int o, u32 v) { *(volatile u32 *)(reg + o) = v; }
@@ -23,7 +24,11 @@ static int choix(const struct pci *p) { return p->vendeur == 0x8086 && p->produi
 static int sonde(void)
 {
     struct pci p;
-    if (pci_trouve(choix, &p)) return -ENODEV;
+    if (pci_trouve(choix, &p)) {
+        if (rtl8168_sonde(mac)) return -ENODEV;
+        rtl = 1;
+        return 0;
+    }
     pci_active(&p);
     if (!(reg = mmio(pci_lit(&p, 0x10) & ~0xFu, 0x20000))) return -ENODEV;
     w(0x00D8, ~0u);                                       /* aucune interruption */
@@ -48,8 +53,29 @@ static u8 file_trames[NFILE][TRAME_MAX];
 static u16 file_longueurs[NFILE];
 static u32 file_tete, file_nb;
 
+/* une trame relevee : a la file de /dev/reseau et a la pile IP */
+static void livre(const u8 *trame, u32 l)
+{
+    if (file_nb < NFILE) {                            /* file pleine : la copie est perdue */
+        u32 i = (file_tete + file_nb++) % NFILE;
+        memcpy(file_trames[i], trame, l);
+        file_longueurs[i] = l;
+    }
+    net_recoit(trame, l);
+}
+
 void reseau_releve(void)
 {
+    if (rtl) {
+        static u8 trame[TRAME_MAX];
+        static int dedans;                            /* net_recoit peut envoyer, donc revenir ici */
+        u32 l;
+        if (dedans) return;
+        dedans = 1;
+        for (int k = 0; k < 16 && (l = rtl8168_recoit(trame)); k++) livre(trame, l);
+        dedans = 0;
+        return;
+    }
     if (!reg) return;
     for (int k = 0; k < NRX; k++) {
         volatile struct desc_rx *d = &rx[prochain_rx];
@@ -57,12 +83,7 @@ void reseau_releve(void)
         barriere();
         u32 l = d->longueur;
         if (l > TRAME_MAX) l = TRAME_MAX;
-        if (file_nb < NFILE) {                            /* file pleine : la copie est perdue */
-            u32 i = (file_tete + file_nb++) % NFILE;
-            memcpy(file_trames[i], tampons_rx[prochain_rx], l);
-            file_longueurs[i] = l;
-        }
-        net_recoit(tampons_rx[prochain_rx], l);
+        livre(tampons_rx[prochain_rx], l);
         d->etat = 0;
         w(0x2818, prochain_rx);
         prochain_rx = (prochain_rx + 1) % NRX;
@@ -81,7 +102,8 @@ static long lit(struct file *f, u8 *u, u64 n)
 }
 int reseau_envoie(const u8 *u, u32 n)
 {
-    if (!reg || n < 14 || n > TRAME_MAX) return -EINVAL;
+    if ((!reg && !rtl) || n < 14 || n > TRAME_MAX) return -EINVAL;
+    if (rtl) return rtl8168_envoie(u, n);
     volatile struct desc_tx *d = &tx[prochain_tx];
     if (!(d->etat & 1)) return -EAGAIN;
     memcpy(tampons_tx[prochain_tx], u, n);
@@ -96,7 +118,7 @@ void reseau_mac(u8 *m) { memcpy(m, mac, sizeof mac); }
 static long ecrit(struct file *f, const u8 *u, u64 n) { return reseau_envoie(u, n > TRAME_MAX ? TRAME_MAX + 1 : n); }
 static long ioctl(int req, u64 arg)
 {
-    if (req == RESEAU_LIT_IP || req == RESEAU_POSE_IP) return reg ? net_ioctl(req, arg) : -ENODEV;
+    if (req == RESEAU_LIT_IP || req == RESEAU_POSE_IP) return reg || rtl ? net_ioctl(req, arg) : -ENODEV;
     return req == RESEAU_MAC ? copyout(arg, mac, sizeof mac) : -EINVAL;
 }
 const struct pilote pilote_reseau = { "/dev/reseau", 0600, sonde, lit, ecrit, ioctl, 0 };
