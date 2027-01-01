@@ -12,6 +12,12 @@ static struct semaphore *trouve(semaphore_t nom)
     u32 i = nom & 255;
     return nom && i < SEMAPHORE_MAX && semaphores[i].nom == nom ? &semaphores[i] : NULL;
 }
+int semaphore_pris(void)
+{
+    int n = 0;
+    for (int i = 0; i < SEMAPHORE_MAX; i++) n += semaphores[i].nom != 0;
+    return n;
+}
 static int permis(u32 uid) { return !cur->euid || cur->euid == uid; }
 
 /* le fil i dort-il encore sur ce semaphore ? (un fil tue laisse une entree perimee) */

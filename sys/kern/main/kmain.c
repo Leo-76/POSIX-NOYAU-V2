@@ -63,6 +63,9 @@ void kmain(u32 magie, const u32 *mbi)
     moi = fil_alloue(p); moi->tid = p->pid;
     static char *argv[] = { "init", NULL }, *envp[] = { "PATH=/bin", "HOME=/", "LOGNAME=root", "TERM=vt100", NULL, NULL };
     if (choix >= 3) envp[4] = choix == 3 ? "SHELL=/bin/psh" : "SHELL=/bin/sh";   /* le shell de la console (sbin/init) */
+    static const char *const menus[] = { "aucun", "normal", "detaille", "journal", "psh", "sh" };
+    kenv_pose("boot.menu", choix >= 0 && choix < 6 ? menus[choix] : "?");
+    kenv_pose("boot.shell", choix >= 3 && envp[4] ? envp[4] + 6 : "defaut");
     if (exec_noyau("/bin/init", argv, envp)) panique("impossible de lancer /bin/init");
     if (choix == 0 || choix >= 3) console_muette = 0;    /* les messages suivants reviennent a l'ecran */
     moi->etat = F_PRET;

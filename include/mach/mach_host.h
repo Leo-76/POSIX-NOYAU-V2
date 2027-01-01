@@ -10,7 +10,15 @@ typedef int *host_info_t;
 #define HOST_BASIC_INFO 1
 #define HOST_VM_INFO 2
 #define HOST_LOAD_INFO 3
+#define HOST_CPU_LOAD_INFO 4
 #define LOAD_SCALE 1000
+#define CPU_STATE_USER 0
+#define CPU_STATE_SYSTEM 1
+#define CPU_STATE_IDLE 2
+#define CPU_STATE_NICE 3
+#define CPU_STATE_MAX 4
+struct host_cpu_load_info { natural_t cpu_ticks[CPU_STATE_MAX]; };    /* tics depuis le demarrage */
+#define HOST_CPU_LOAD_INFO_COUNT ((mach_msg_type_number_t)(sizeof(struct host_cpu_load_info) / sizeof(int)))
 struct host_load_info { natural_t avenrun[3], mach_factor[3]; };   /* en milliemes : 1, 5, 15 minutes */
 struct host_basic_info { natural_t max_cpus, avail_cpus; unsigned long long memory_size; };
 struct vm_statistics {

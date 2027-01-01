@@ -9,6 +9,9 @@
 #include <sys/wait.h>
 #include "systemv/ftok.c"
 #include "systemv/kqueue.c"
+#include "systemv/kenv.c"
+#include "systemv/uuidgen.c"
+#include "systemv/zone_info.c"
 #include "systemv/msgget.c"
 #include "systemv/msgctl.c"
 #include "systemv/msgsnd.c"

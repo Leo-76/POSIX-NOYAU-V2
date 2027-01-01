@@ -3,11 +3,12 @@
 #include "mach/mach_host.h"
 
 struct vm_compteurs vm_compteurs;
+void processor_charge(struct host_cpu_load_info *);       /* processor.c */
 
-/* genre : HOST_BASIC_INFO, HOST_VM_INFO ou HOST_LOAD_INFO ; rend le nombre d'octets ecrits */
+/* genre : HOST_BASIC_INFO, HOST_VM_INFO, HOST_LOAD_INFO ou HOST_CPU_LOAD_INFO ; rend le nombre d'octets ecrits */
 long sys_host_info(u64 genre, u64 adresse, u64 taille)
 {
-    union { struct host_basic_info base; struct vm_statistics vm; struct host_load_info charge; } u;
+    union { struct host_basic_info base; struct vm_statistics vm; struct host_load_info charge; struct host_cpu_load_info cpu; } u;
     u64 n;
     memset(&u, 0, sizeof u);
     if (genre == HOST_BASIC_INFO) {
@@ -26,6 +27,9 @@ long sys_host_info(u64 genre, u64 adresse, u64 taille)
     } else if (genre == HOST_LOAD_INFO) {
         charge_lit(&u.charge);
         n = sizeof u.charge;
+    } else if (genre == HOST_CPU_LOAD_INFO) {
+        processor_charge(&u.cpu);
+        n = sizeof u.cpu;
     } else return -EINVAL;
     if (taille < n) return -EINVAL;
     return copyout(adresse, &u, n) ? -EFAULT : (long)n;

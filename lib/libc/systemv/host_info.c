@@ -16,5 +16,5 @@ kern_return_t host_info(host_t h, host_flavor_t g, host_info_t i, mach_msg_type_
 }
 kern_return_t host_statistics(host_t h, host_flavor_t g, host_info_t i, mach_msg_type_number_t *n)
 {
-    return g == HOST_VM_INFO || g == HOST_LOAD_INFO ? demande_hote(h, g, i, n) : KERN_INVALID_ARGUMENT;
+    return g == HOST_VM_INFO || g == HOST_LOAD_INFO || g == HOST_CPU_LOAD_INFO ? demande_hote(h, g, i, n) : KERN_INVALID_ARGUMENT;
 }

@@ -1,0 +1,10 @@
+kenv - lire et changer l'environnement du noyau
+
+SYNOPSIS
+    kenv [nom | nom=valeur | -u nom]
+
+DESCRIPTION
+    Sans argument, ecrit toutes les paires nom=valeur. Avec un nom, ecrit sa
+    valeur ; avec nom=valeur, la pose ; -u l'efface. Seul root change
+    l'environnement. Au demarrage, le noyau y met boot.menu (le choix fait au
+    menu) et boot.shell.

@@ -24,6 +24,8 @@ est sys/kern/syscall/appel.c.
     kern/kern_resource.c priorites et limites
     kern/kern_xxx.c      uname, reboot, arret
     kern/proc_info.c     processus, fichiers ouverts, memoire
+    kern/kern_environment.c  kenv : environnement du noyau (<kenv.h>)
+    kern/kern_uuid.c     uuidgen (<sys/uuid.h>)
     vfs/vfs_syscalls.c   appels sur les fichiers et les systemes de fichiers
     vfs/vfs_lookup.c     chemins donnes aux appels
     dev/random/randomdev.c   getrandom

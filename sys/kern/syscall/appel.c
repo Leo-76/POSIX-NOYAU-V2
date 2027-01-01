@@ -97,6 +97,9 @@ long appel(struct cadre *c)
     case SYS_mach_msg: return sys_mach_msg(a);
     case SYS_host_info: return sys_host_info(a, b, d);
     case SYS_sysctl: return sys_sysctl(a, (long)b, d);
+    case SYS_zone_info: return sys_zone_info(a, b);
+    case SYS_kenv: return sys_kenv((int)a, b, d, c->r10);
+    case SYS_uuidgen: return sys_uuidgen(a, (int)b);
     }
     return -ENOSYS;
 }

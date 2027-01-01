@@ -67,3 +67,4 @@ long sys_mach_port(int op, mach_port_t nom, u64 texte)
     strlcpy(p->inscrit, t, sizeof p->inscrit);
     return 0;
 }
+u32 ipc_port_taille(void) { return sizeof ports[0]; }

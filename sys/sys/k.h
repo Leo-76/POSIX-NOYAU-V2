@@ -239,6 +239,8 @@ extern int console_muette;
 /* kern/host.c */
 extern struct vm_compteurs { u64 defauts, lues, donnees, rendues, copies; } vm_compteurs;
 long sys_host_info(u64, u64, u64);
+long sys_zone_info(u64, u64), sys_kenv(int, u64, u64, u64), sys_uuidgen(u64, int);
+int kenv_pose(const char *, const char *);
 /* kern : ports et messages Mach */
 long sys_mach_port(int, u32, u64), sys_mach_msg(u64); void ipc_port_fin(int pid);
 /* kern (XNU) : horloges, semaphores, taches, regions ; noms de sysctl */

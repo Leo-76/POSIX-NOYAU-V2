@@ -8,6 +8,10 @@ ceux d'ici.
     osfmk/kern/clock.c       horloges                         <mach/clock.h>
     osfmk/kern/sync_sema.c   semaphores                       <mach/semaphore.h>
     osfmk/kern/task.c        taches et fils, lecture seule    <mach/task.h>
+    osfmk/kern/processor.c   emploi du processeur             <mach/mach_host.h>
+    osfmk/kern/zalloc_info.c reserves du noyau                <mach/zone_info.h>
+    osfmk/kern/mach_factor.c charge moyenne (a la maniere de GNU Mach)
+    osfmk/kern/pc_sample.c   releve du compteur de programme  <mach/pc_sample.h>
     osfmk/vm/vm_region.c     regions d'un processus           <mach/vm.h>
     osfmk/ipc/               ports, messages, inventaire      <mach/message.h>, <mach/port_info.h>
     bsd/kern/kern_mib.c      noms de sysctl ajoutes           <sys/sysctl.h>

@@ -25,9 +25,9 @@ enum {
     SYS_clock_settime=227, SYS_clock_gettime=228, SYS_clock_getres=229,
     SYS_mmap=9, SYS_mprotect=10, SYS_munmap=11, SYS_msync=26, SYS_mlock=149, SYS_gettid=186, SYS_tkill=200, SYS_futex=202,
     SYS_meminfo=500, SYS_arret=501, SYS_fil_cree=502, SYS_fil_fin=503, SYS_fil_tls=504, SYS_fil_sched=505, SYS_fil_temps=506, SYS_setreuid_effectif=507, SYS_procliste=508, SYS_trace=510, SYS_etat=511, SYS_prof=512, SYS_msgbuf=513, SYS_sysctl=514, SYS_host_info=515, SYS_kqueue=516, SYS_kevent=517, SYS_mach_port=518, SYS_mach_msg=519, SYS_gsync=520, SYS_pc_sample=521, SYS_getlogin=522, SYS_setlogin=523,
-    SYS_mach_clock=580, SYS_semaphore=581, SYS_mach_task=582, SYS_mib=583, SYS_mach_objet=584,
+    SYS_mach_clock=580, SYS_semaphore=581, SYS_mach_task=582, SYS_mib=583, SYS_mach_objet=584, SYS_zone_info=585,
     /* sys/bsd : ktrace, procctl, rfork, _umtx_op, close_range, issetugid, kinfo */
-    SYS_ktrace=600, SYS_utrace=601, SYS_procctl=602, SYS_rfork=603, SYS_umtx_op=604, SYS_close_range=605, SYS_issetugid=606, SYS_kinfo=607,
+    SYS_ktrace=600, SYS_utrace=601, SYS_procctl=602, SYS_rfork=603, SYS_umtx_op=604, SYS_close_range=605, SYS_issetugid=606, SYS_kinfo=607, SYS_kenv=608, SYS_uuidgen=609,
     /* sys/gnu/linux : a partir de 630 */
     SYS_eventfd=630, SYS_timerfd_create, SYS_timerfd_settime, SYS_timerfd_gettime, SYS_signalfd,
     SYS_inotify_init, SYS_inotify_add_watch, SYS_inotify_rm_watch, SYS_epoll_create, SYS_epoll_ctl, SYS_epoll_wait,
