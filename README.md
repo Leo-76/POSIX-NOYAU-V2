@@ -18,7 +18,11 @@ truncate -s 256M disque.img
 qemu-system-x86_64 -m 256 -cdrom posix-noyau.iso -boot d -drive file=disque.img,format=raw,if=ide
 ```
 
-Dans le système : `ls /bin` (les commandes), `cat /etc/aide`, `c17 -o tri /usr/share/exemples/tri.c`, `python`, `essais`, `etat` (mémoire et échange), `arret`.
+Dans le système : `ls /bin` (les commandes), `cat /etc/aide`, `c17 -o tri /usr/share/exemples/tri.c`, `python`, `essais`, `etat` (mémoire et échange),
+`zprint`, `cpustat`, `kenv` (tables, processeur et variables du noyau), `arret`.
+
+Avec une carte Intel 82540EM (celle de QEMU) ou Realtek RTL8111/8168, l'adresse réseau est demandée au démarrage
+(DHCP). Le pilote Realtek n'a été essayé sur une vraie machine qu'avec POSIX-NOYAU-V1.
 
 Pour construire depuis les sources, sous Linux x86_64 avec gcc : `make CROSS=`, puis `make iso CROSS=`
 (grub-mkrescue et xorriso, ou Docker). `make test CROSS=` lance les essais sous QEMU.
@@ -28,7 +32,7 @@ Pour construire depuis les sources, sous Linux x86_64 avec gcc : `make CROSS=`, 
     sys/            noyau : amd64 (démarrage, interruptions), kern, vm, fs, net, netinet, dev, bsd, osfmk,
                     libkern, crypto, compat/linux, sys (k.h) ; noms repris du sys/ de FreeBSD
     sys/compat/     les appels à la manière de Linux (compat/README)
-    sys/bsd/        code noyau à la manière de BSD (voir son README), écrit ici ; V1 n'est compatible binaire ni
+    sys/bsd/        code noyau à la manière de BSD (voir son README), écrit ici ; ce noyau n'est compatible binaire ni
                     avec BSD, ni avec XNU, ni avec Linux
     sys/osfmk/      appels Mach à la manière de XNU
     hybride/        ce qui vient du noyau hybride : etat, et l'échange sur disque (voir son README)

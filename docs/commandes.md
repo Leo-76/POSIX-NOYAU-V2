@@ -6,7 +6,7 @@
   `diff3`, `egrep`, `fgrep`, `factor`, `primes`, `sum`, `size`, `units`, `dc`, `bas`, `cc`, `wall`, `write`, `who`,
   `mail`, `quot`, `calendar`, `tar`, `crypt`, `graph`, `plot`, `spline`
 - développement : `c17`, `as`, `ld`, `make`, `lex`, `yacc`, `awk`, `m4`, `patch`, `ar`, `nm`, `strip`
-- réseau : `ifconfig`, `nc`, `ping`
+- réseau : `ifconfig`, `dhclient`, `nc`, `ping`
 - comptabilité et état : `accton`, `sa`, `ac`, `last`, `pstat`, `iostat`
 - mise au point : `adb` (points d'arrêt, pas à pas, sans désassembleur), `prof`, `lint`
 - documents : `spell`, `tbl`, `eqn`, `troff` (PostScript), `refer`, avec `nroff` et `deroff`
@@ -16,9 +16,9 @@
 - jeux : `jeux` en donne la liste (`chess`, `checkers`, `backgammon`, `reversi`, `grotte`...)
 - messagerie et sources : `mailx`, et SCCS (`admin`, `get`, `delta`, `unget`, `sact`, `prs`, `rmdel`, `val`, `sccs`)
 - à la manière de GNU (`gnu/`) : `tac`, `shuf`, `stat`, `nproc`, `md5sum`, `sha1sum`, `truncate`
-- à la manière de Darwin (`xnu/`) : `sw_vers`, `sysctl`, `vm_stat`
+- à la manière de Darwin (`xnu/`) : `sw_vers`, `sysctl`, `vm_stat`, `zprint`, `cpustat`
 - à la manière de BSD (`bsd/`) : `jot`, `lam`, `rs`, `printenv`, `whoami`, `mktemp`, `hostname`, `groups`, `uptime`,
-  `column`, `hexdump`, `dmesg`, `pgrep`, `pkill`, `killall`, `getopt`, `uuidgen`, `whereis`, `colrm`, `fsync`
+  `column`, `hexdump`, `dmesg`, `pgrep`, `pkill`, `killall`, `getopt`, `uuidgen`, `kenv`, `whereis`, `colrm`, `fsync`
 - à la manière de BSD, processus et machine : `pwait`, `domainname`, `top`, `users`, `daemon`, `service`, `lockf`,
   `script`, `reboot`, `shutdown`, `chroot`, `fsck`
 - à la manière de BSD, textes et fichiers : `less`, `cpio`, `gzip` (et `gunzip`), `number`, `caesar`, `pom`
