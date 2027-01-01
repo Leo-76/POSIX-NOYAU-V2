@@ -9,12 +9,25 @@
 #include <poll.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <reseau_dev.h>
 
 static int fautes, nombre;
 #define V(c) do { nombre++; if (!(c)) { printf("ECHEC essai_reseau ligne %d (errno %d)\n", __LINE__, errno); fautes++; } } while (0)
 #define ERREUR(appel, e) V((appel) == -1 && errno == (e))
 static volatile int sigpipe;
 static void note(int s) { sigpipe++; }
+
+/* ces essais supposent la pile IP eteinte : elle l'est le temps du programme, puis remise (root) */
+static struct reseau_ip avant;
+static int carte = -1;
+static void remet(void) { syscall(SYS_ioctl, carte, RESEAU_POSE_IP, (long)&avant); }
+static void eteint(void)
+{
+    struct reseau_ip aucune = { 0 };
+    carte = open("/dev/reseau", O_RDONLY | O_CLOEXEC);
+    if (carte < 0 || syscall(SYS_ioctl, carte, RESEAU_LIT_IP, (long)&avant) || !avant.adresse) return;
+    if (!syscall(SYS_ioctl, carte, RESEAU_POSE_IP, (long)&aucune)) atexit(remet);
+}
 #define CHEMIN "/tmp/essai.sock"
 
 static struct sockaddr_un unix_(const char *c) { struct sockaddr_un a = { .sun_family = AF_UNIX }; strncpy(a.sun_path, c, sizeof a.sun_path - 1); return a; }
@@ -273,6 +286,7 @@ int main(void)
 {
     alarm(60);
     signal(SIGPIPE, note);
+    eteint();
     paires();
     droits();
     unix_nomme();

@@ -4,11 +4,11 @@ SYNOPSIS
     ifconfig [adresse [masque [passerelle]] | up | down]
 
 DESCRIPTION
-    Sans argument, affiche la configuration. Au demarrage l'interface eth0 est
-    eteinte. up prend les reglages du reseau user de QEMU (10.0.2.15, masque
+    Sans argument, affiche la configuration. Au demarrage, dhclient demande une
+    adresse ; sans reponse, eth0 reste eteinte. up prend les reglages du reseau user de QEMU (10.0.2.15, masque
     255.255.255.0, passerelle 10.0.2.2) ; down l'eteint. Changer la
     configuration demande root. La pile parle ARP, IPv4, ICMP, UDP et TCP,
     sans fragments, sans controle de congestion et sans noms de domaine.
 
 VOIR AUSSI
-    nc, ping
+    dhclient, nc, ping

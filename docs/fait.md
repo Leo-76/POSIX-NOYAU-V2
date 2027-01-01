@@ -180,10 +180,11 @@ ce Fortran. Les entiers sont sur 64 bits, `REAL` est en double précision, les b
 ## Réseau (`sys/netinet/`)
 
 ARP, IPv4, ICMP (réponse au ping), UDP et TCP, avec les commandes `ifconfig` et `nc`.
-La pile est éteinte au démarrage ; `ifconfig up` prend les réglages du réseau de QEMU.
+Au démarrage, `dhclient` demande une adresse (DHCP) ; sans réponse, la pile reste éteinte. Le bail n'est
+pas renouvelé et le serveur de noms est ignoré. `ifconfig up` prend les réglages du réseau de QEMU.
 
 Limites : une seule carte, pas de fragments, pas de contrôle de congestion, TCP ne garde pas les
-segments arrivés dans le désordre, pas de noms de domaine, essayée sous QEMU seulement.
+segments arrivés dans le désordre, pas de noms de domaine.
 
 ## Appels à la manière de BSD (`sys/bsd/`)
 

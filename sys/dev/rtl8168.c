@@ -1,6 +1,6 @@
 /* Carte reseau Realtek RTL8111/8168 (10ec:8168), d'apres la fiche technique publique du fabricant.
-   Reprise de POSIX-NOYAU-V1. QEMU n'emule pas cette puce : aucun essai automatique. Avec la V1, sur
-   une seule machine reelle, la carte a obtenu une adresse par DHCP. Plusieurs revisions demandent en
+   Reprise de POSIX-NOYAU-V1. QEMU n'emule pas cette puce : aucun essai automatique. Avec la V1, essaye
+   sur une seule machine reelle (adresse DHCP et ping). Plusieurs revisions demandent en
    plus des reglages de l'interface physique ou un microcode, absents ici. Sans interruption ;
    dev/reseau.c l'appelle s'il n'y a pas d'e1000. */
 #include "pilote.h"

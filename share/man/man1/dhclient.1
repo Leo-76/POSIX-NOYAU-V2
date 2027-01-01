@@ -1,0 +1,13 @@
+dhclient - demande une adresse IPv4 par DHCP
+
+SYNOPSIS
+    dhclient [-q]
+
+DESCRIPTION
+    Demande a la box ou au serveur DHCP une adresse, un masque et une
+    passerelle, et les donne au noyau. Lance au demarrage par /etc/rc si
+    dhclient_enable="YES". -q : se taire s'il n'y a pas de carte reseau.
+    Le bail n'est pas renouvele et le serveur de noms est ignore.
+
+VOIR AUSSI
+    ifconfig, ping

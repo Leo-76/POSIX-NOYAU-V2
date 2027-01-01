@@ -1,5 +1,5 @@
 /* ping [-c nombre] [-s source] [-p passerelle] adresse : demandes d'echo par la carte filaire.
-   Les reglages par defaut sont ceux du reseau "user" de QEMU (masque /24). */
+   Par defaut, l'adresse du noyau, sinon les reglages du reseau "user" de QEMU (masque /24). */
 #include <libc.h>
 #include <reseau_ip.h>
 
@@ -7,6 +7,15 @@ int main(int ac, char **av)
 {
     uint8_t source[4] = { 10, 0, 2, 15 }, passerelle[4] = { 10, 0, 2, 2 }, cible[4], mac[6];
     int nombre = 3, i = 1;
+    struct reseau_ip conf;                          /* si le noyau a une adresse (ifconfig, dhclient), la prendre */
+    int fd = open("/dev/reseau", O_RDONLY);
+    if (fd >= 0) {
+        if (!syscall(SYS_ioctl, fd, RESEAU_LIT_IP, (long)&conf) && conf.adresse) {
+            memcpy(source, &conf.adresse, 4);
+            memcpy(passerelle, &conf.passerelle, 4);
+        }
+        close(fd);
+    }
     for (; i + 1 < ac && av[i][0] == '-'; i += 2) {
         if (!strcmp(av[i], "-c")) nombre = atoi(av[i + 1]);
         else if (!strcmp(av[i], "-s")) { if (ip_lit(av[i + 1], source)) goto usage; }

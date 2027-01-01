@@ -56,7 +56,8 @@ static u32 file_tete, file_nb;
 /* une trame relevee : a la file de /dev/reseau et a la pile IP */
 static void livre(const u8 *trame, u32 l)
 {
-    if (file_nb < NFILE) {                            /* file pleine : la copie est perdue */
+    if (file_nb == NFILE) file_tete = (file_tete + 1) % NFILE, file_nb--;   /* pleine : la plus ancienne part */
+    {
         u32 i = (file_tete + file_nb++) % NFILE;
         memcpy(file_trames[i], trame, l);
         file_longueurs[i] = l;

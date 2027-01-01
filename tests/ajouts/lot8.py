@@ -56,7 +56,9 @@ def _e(nom, commande, *attendus, code=0, delai=40):
     verifie(nom, rendu == code and all(a in sortie for a in attendus), "%d %s" % (rendu, sortie))
 
 
-_e("ifconfig : eteinte au demarrage", "ifconfig", "eth0 eteinte")
+_e("dhclient : adresse recue au demarrage", "ifconfig", "adresse 10.0.2.15", "passerelle 10.0.2.2")
+_e("ifconfig down", "ifconfig down && ifconfig", "eth0 eteinte")
+_e("dhclient : a la demande", "dhclient && ifconfig down", "adresse 10.0.2.15")
 _e("IP : sans configuration, pas de route", "nc 10.0.2.2 %d" % _pt, "nc: connect", code=1)
 _e("ifconfig up", "ifconfig up && ifconfig", "adresse 10.0.2.15", "passerelle 10.0.2.2")
 _e("ifconfig : usage", "ifconfig abc", "usage", code=2)

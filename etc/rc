@@ -4,6 +4,8 @@
 # (cron_enable, syslogd_enable).
 . /etc/defaults/rc.conf
 . /etc/rc.conf
+# adresse IPv4 automatique ; sans carte reseau, dhclient -q se tait
+[ "$dhclient_enable" = YES ] && dhclient -q
 for s in $(rcorder /etc/rc.d/cron /etc/rc.d/syslogd); do
     case $s in
     */cron) [ "$cron_enable" = YES ] && $s start >/dev/null ;;
